@@ -1,0 +1,70 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Saldos de vacaciones | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <a href="{% url 'leaves:approvals' %}?scope=hr">Volver a aprobaciones</a>
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">RECURSOS HUMANOS · VACACIONES</span>
+      <h1>Saldos de vacaciones</h1>
+      <p>Registra asignaciones anuales o ajustes respaldados y audita todos los movimientos.</p>
+    </div>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <h2>Registrar movimiento de saldo</h2>
+    <form method="post" class="attendance-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="pos-field">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<small class="leaves-muted">{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Aplicar movimiento</button>
+    </form>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Saldos por empleado</h2>
+    <table class="leaves-table">
+      <thead>
+        <tr>
+          <th>Empleado</th>
+          <th>Departamento</th>
+          <th class="num">Disponibles</th>
+          <th class="num">En trámite</th>
+          <th class="num">Utilizados</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in employee_rows %}
+          <tr>
+            <td>{{ row.employee.full_name }} ({{ row.employee.employee_number }})</td>
+            <td>{{ row.employee.department.name }}</td>
+            <td class="num">{{ row.balance.available_days|default:0 }}</td>
+            <td class="num">{{ row.balance.reserved_days|default:0 }}</td>
+            <td class="num">{{ row.balance.used_days|default:0 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No hay empleados activos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Últimos movimientos de saldo</h2>
+    {% include "leaves/_movement_list.html" with movements=movements show_employee=True %}
+  </div>
+</section>
+{% endblock %}

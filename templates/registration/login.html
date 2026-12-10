@@ -1,0 +1,92 @@
+{% extends "layouts/auth.html" %}
+{%load static%}
+{% block title %}
+Iniciar sesión | México Car Rental
+{% endblock %}
+
+{% block content %}
+
+<main class="auth-page">
+
+    <section class="login-container">
+
+        <header class="brand brand--logo">
+            <img
+                src="{% static 'images/logo-mcr.png' %}"
+                alt="México Car Rental"
+                class="brand-logo"
+                width="260"
+                height="244"
+              > 
+            <span class="brand-subtitle">
+               SISTEMA DE CONTROL DE ASISTENCIA
+               <strong>MÉXICO CAR RENTAL</strong>
+            </span> 
+         </header>
+
+        <div class="login-card">
+
+            <div class="welcome">
+                <span class="eyebrow">PORTAL INTERNO</span>
+
+                <h1>
+                    Bienvenido de nuevo<span>.</span>
+                </h1>
+
+                <p>
+                    Ingresa tus credenciales para acceder
+                    al sistema de asistencia.
+                </p>
+            </div>
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert-error" role="alert">
+                        Correo electrónico o contraseña incorrectos.
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">
+                        Correo electrónico
+                    </label>
+
+                    {{ form.username }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">
+                        Contraseña
+                    </label>
+
+                    {{ form.password }}
+                </div>
+
+                <button type="submit" class="login-button">
+                    Iniciar sesión
+                    <span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                Acceso exclusivo para personal autorizado.
+            </div>
+
+        </div>
+
+        <footer class="page-footer">
+            © {% now "Y" %} México Car Rental
+        </footer>
+
+    </section>
+
+</main>
+
+{% endblock %}
+

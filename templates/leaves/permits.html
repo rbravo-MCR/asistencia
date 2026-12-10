@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Permisos | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">SOLICITUDES · PERMISOS</span>
+      <h1>Permisos</h1>
+      <p>Solicita permisos con autorización de jefatura, visto bueno de dirección y aviso a RH.</p>
+    </div>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <h2>Nueva solicitud de permiso</h2>
+    <form method="post" class="attendance-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="pos-field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Enviar solicitud</button>
+    </form>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Mis solicitudes de permiso</h2>
+    {% include "leaves/_request_list.html" with items=page show_employee=False empty_message="Aún no tienes solicitudes de permiso." %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="attendance-actions" aria-label="Páginas de solicitudes">
+      {% if page.has_previous %}<a class="pos-btn" href="?page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="pos-btn" href="?page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

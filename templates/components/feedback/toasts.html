@@ -1,0 +1,28 @@
+<div
+    id="toast-container"
+    class="toast-container"
+    aria-label="Notificaciones"
+>
+    {% if messages %}
+        {% for message in messages %}
+            <div
+                class="mcr-toast toast-{{ message.tags|default:'info' }}"
+                role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"
+                data-toast
+            >
+                <span class="toast-message">
+                    {{ message }}
+                </span>
+
+                <button
+                    type="button"
+                    class="toast-close"
+                    aria-label="Cerrar notificación"
+                    data-toast-close
+                >
+                    &times;
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

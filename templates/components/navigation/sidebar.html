@@ -1,0 +1,319 @@
+{% load leaves_tags %}
+ <aside
+    class="sidebar"
+    id="main-sidebar"
+    aria-label="Navegación principal"
+    data-sidebar
+  >
+    <!-- ==========================================
+         ENCABEZADO
+         ========================================== -->
+    <div class="sidebar-head">
+
+        <a
+            class="brand"
+            href="{% url 'dashboard' %}"
+            aria-label="México Car Rental, ir al dashboard"
+            title="México Car Rental"
+        >
+            <span class="brand-mark" aria-hidden="true">
+                M<span>.</span>
+            </span>
+
+            <span class="brand-copy">
+                <strong>MÉXICO CAR RENTAL</strong>
+                <small>CONTROL DE ASISTENCIA</small>
+            </span>
+        </a>
+
+        <button
+            class="icon-button sidebar-close"
+            type="button"
+            data-nav-close
+            aria-label="Cerrar menú"
+        >
+            <svg class="icon">
+                <use href="#i-close"></use>
+            </svg>
+        </button>
+
+    </div>
+
+    <!-- ==========================================
+         NAVEGACIÓN PRINCIPAL
+         ========================================== -->
+    <nav class="sidebar-nav" aria-label="Secciones">
+
+        <!-- GENERAL -->
+        <div class="nav-group">
+
+            <p class="nav-heading">GENERAL</p>
+
+            <a
+                class="nav-item{% if request.resolver_match.url_name == 'dashboard' %} nav-item--active{% endif %}"
+                href="{% url 'dashboard' %}"
+                title="Dashboard"
+                {% if request.resolver_match.url_name == 'dashboard' %}
+                    aria-current="page"
+                {% endif %}
+            >
+                <svg class="icon">
+                    <use href="#i-layout"></use>
+                </svg>
+
+                <span class="nav-label">Dashboard</span>
+            </a>
+
+        </div>
+
+        <!-- PERSONAL -->
+        <div class="nav-group">
+
+            <p class="nav-heading">PERSONAL</p>
+            
+             {% if perms.positions.view_position %}
+
+<a
+    href="{% url 'positions:list' %}"
+    class="nav-item{% if request.resolver_match.namespace == 'positions' %} nav-item--active{% endif %}"
+    title="Puestos"
+    {% if request.resolver_match.namespace == 'positions' %}
+        aria-current="page"
+    {% endif %}
+>
+    <svg class="icon" aria-hidden="true">
+        <use href="#i-users"></use>
+    </svg>
+
+    <span class="nav-label">Puestos</span>
+</a>
+
+{% endif %}	  
+            
+
+            <!-- Empleados -->
+            {% if perms.employees.view_employee %}
+            <a href="{% url 'employees:list' %}"
+               class="nav-item{% if request.resolver_match.namespace == 'employees' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'employees' %}aria-current="page"{% endif %}
+               title="Empleados">
+                <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                <span class="nav-label">Empleados</span>
+            </a>
+            {% endif %}
+
+            <!-- Departamentos -->
+            {% if perms.departments.view_department %}
+
+                <a
+                    class="nav-item{% if request.resolver_match.namespace == 'departments' %} nav-item--active{% endif %}"
+                    href="{% url 'departments:list' %}"
+                    title="Departamentos"
+                    {% if request.resolver_match.namespace == 'departments' %}
+                        aria-current="page"
+                    {% endif %}
+                >
+                    <svg class="icon">
+                        <use href="#i-building"></use>
+                    </svg>
+
+                    <span class="nav-label">Departamentos</span>
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <!-- OPERACIÓN -->
+        <div class="nav-group">
+
+            <p class="nav-heading">OPERACIÓN</p>
+
+            {% if request.user.employee.is_active %}
+            <a href="{% url 'attendance:portal' %}" title="Asistencia"
+               class="nav-item{% if request.resolver_match.view_name == 'attendance:portal' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.view_name == 'attendance:portal' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                <span class="nav-label">Asistencia</span>
+            </a>
+            {% endif %}
+
+            {% if perms.planning.assign_shifts %}
+            <a href="{% url 'planning:week' %}" title="Turnos"
+               class="nav-item{% if request.resolver_match.namespace == 'planning' and request.resolver_match.url_name != 'changes' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'planning' and request.resolver_match.url_name != 'changes' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <span class="nav-label">Turnos</span>
+            </a>
+            {% endif %}
+
+            <!-- Planificación -->
+            <span
+                class="nav-item nav-item--disabled"
+                aria-disabled="true"
+                title="Planificación: pendiente"
+            >
+                <svg class="icon">
+                    <use href="#i-calendar"></use>
+                </svg>
+
+                <span class="nav-label">Planificación</span>
+                <small class="soon">Pronto</small>
+            </span>
+
+            {% if perms.planning.assign_shifts %}
+            <a href="{% url 'planning:changes' %}" title="Cambios de turno"
+               class="nav-item{% if request.resolver_match.view_name == 'planning:changes' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.view_name == 'planning:changes' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrows"></use></svg>
+                <span class="nav-label">Cambios de turno</span>
+            </a>
+            {% endif %}
+
+        </div>
+
+        <!-- SOLICITUDES -->
+        <div class="nav-group">
+
+            <p class="nav-heading">SOLICITUDES</p>
+
+            {% if request.user.employee.is_active %}
+            <a href="{% url 'leaves:vacations' %}" title="Vacaciones"
+               class="nav-item{% if request.resolver_match.view_name == 'leaves:vacations' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.view_name == 'leaves:vacations' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-palm"></use></svg>
+                <span class="nav-label">Vacaciones</span>
+            </a>
+
+            <a href="{% url 'leaves:permits' %}" title="Permisos"
+               class="nav-item{% if request.resolver_match.view_name == 'leaves:permits' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.view_name == 'leaves:permits' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="nav-label">Permisos</span>
+            </a>
+
+            <a href="{% url 'attendance:incidents' %}" title="Justificaciones"
+               class="nav-item{% if request.resolver_match.namespace == 'attendance' and request.resolver_match.url_name != 'portal' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'attendance' and request.resolver_match.url_name != 'portal' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg>
+                <span class="nav-label">Justificaciones</span>
+            </a>
+            {% endif %}
+
+            {% user_has_approval_access request.user as can_approve %}
+            {% if can_approve %}
+            <a href="{% url 'leaves:approvals' %}" title="Aprobaciones"
+               class="nav-item{% if request.resolver_match.view_name == 'leaves:approvals' or request.resolver_match.view_name == 'leaves:balances' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.view_name == 'leaves:approvals' or request.resolver_match.view_name == 'leaves:balances' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                <span class="nav-label">Aprobaciones</span>
+            </a>
+            {% endif %}
+
+        </div>
+
+        <!-- GESTIÓN -->
+        <div class="nav-group">
+
+            <p class="nav-heading">GESTIÓN</p>
+
+            {% if can_approve %}
+            <a href="{% url 'reporting:period_report' %}" title="Reportes"
+               class="nav-item{% if request.resolver_match.namespace == 'reporting' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'reporting' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-report"></use></svg>
+                <span class="nav-label">Reportes</span>
+            </a>
+            {% endif %}
+
+            {% if request.user.is_superuser %}
+
+            <a href="{% url 'access_control:roles' %}" title="Roles y permisos"
+               class="nav-item{% if request.resolver_match.namespace == 'access_control' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'access_control' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                <span class="nav-label">Roles y permisos</span>
+            </a>
+
+            <a href="{% url 'core:configuration' %}" title="Configuración"
+               class="nav-item{% if request.resolver_match.namespace == 'core' %} nav-item--active{% endif %}"
+               {% if request.resolver_match.namespace == 'core' %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+                <span class="nav-label">Configuración</span>
+            </a>
+
+            {% endif %}
+
+            <!-- Soporte -->
+            <span
+                class="nav-item nav-item--disabled"
+                aria-disabled="true"
+                title="Soporte: pendiente"
+            >
+                <svg class="icon">
+                    <use href="#i-help"></use>
+                </svg>
+
+                <span class="nav-label">Soporte</span>
+                <small class="soon">Pronto</small>
+            </span>
+
+        </div>
+
+    </nav>
+
+    <!-- ==========================================
+         PIE DEL SIDEBAR
+         ========================================== -->
+    <div class="sidebar-footer">
+
+        <!-- Usuario autenticado -->
+        <div
+            class="sidebar-person"
+            title="{{ request.user.email }}"
+        >
+            <span class="avatar" aria-hidden="true">
+                {{ request.user.email|first|upper }}
+            </span>
+
+            <span class="person-copy">
+
+                <strong>
+                    {{ request.user.email|default:"Mi cuenta" }}
+                </strong>
+
+                <small>
+                    {% if request.user.is_superuser %}
+                        Administrador
+                    {% else %}
+                        Portal interno
+                    {% endif %}
+                </small>
+
+            </span>
+        </div>
+
+        <!-- Cerrar sesión -->
+        <form
+            method="post"
+            action="{% url 'logout' %}"
+        >
+            {% csrf_token %}
+
+            <button
+                class="nav-item logout-btn"
+                type="submit"
+                title="Cerrar sesión"
+            >
+                <svg class="icon">
+                    <use href="#i-logout"></use>
+                </svg>
+
+                <span class="nav-label">Cerrar sesión</span>
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

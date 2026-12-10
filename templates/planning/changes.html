@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Cambios de turno | México Car Rental{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}"><link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div><h1>Cambios de turno</h1></div>
+    <a class="pos-btn" href="{% url 'planning:week' %}">Ver calendario</a>
+  </header>
+  {% for change in page %}
+    <article class="pos-card attendance-card">
+      <h2>{{ change.employee.full_name }} · {{ change.date|date:"d/m/Y" }}</h2>
+      <p>Registrado por {{ change.actor.email }} el {{ change.changed_at|date:"d/m/Y H:i" }}</p>
+      <dl class="attendance-comparison">
+        <div><dt>Anterior</dt><dd>{% include 'planning/change_snapshot.html' with snapshot=change.before only %}</dd></div>
+        <div><dt>Nuevo</dt><dd>{% include 'planning/change_snapshot.html' with snapshot=change.after only %}</dd></div>
+      </dl>
+    </article>
+  {% empty %}
+    <p class="pos-card attendance-card">No hay cambios de turno registrados.</p>
+  {% endfor %}
+  {% if page.has_other_pages %}
+    <nav class="attendance-actions" aria-label="Páginas del historial">
+      {% if page.has_previous %}<a class="pos-btn" href="?page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="pos-btn" href="?page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Contexto requerido: modality='ONSITE' o 'HOME_OFFICE' #}
+{% if modality == 'ONSITE' %}
+<span class="mcr-modality-badge status-badge status-onsite" aria-label="Modalidad presencial">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1M9 14h1m4 0h1M10 21v-4h4v4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Presencial
+</span>
+{% elif modality == 'HOME_OFFICE' %}
+<span class="mcr-modality-badge status-badge status-home" aria-label="Modalidad Home Office">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Zm6 11v-7h6v7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Home Office
+</span>
+{% else %}
+<span class="mcr-modality-badge mcr-modality-badge--unknown">Sin asignar</span>
+{% endif %}

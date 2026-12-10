@@ -1,0 +1,94 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Roles y permisos | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">GESTIÓN · SEGURIDAD</span>
+      <h1>Roles y permisos</h1>
+      <p>Administra los grupos del portal, sus permisos Django y la asignación de roles a usuarios.</p>
+    </div>
+    <form method="post" action="{% url 'access_control:sync_roles' %}">
+      {% csrf_token %}
+      <button class="pos-btn" type="submit">Sincronizar roles base</button>
+    </form>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <h2>Roles configurados</h2>
+    <ul class="attendance-history">
+      {% for role in roles %}
+        <li>
+          <div>
+            <strong>{{ role.name }}</strong> · {{ role.user_count }} {% if role.user_count == 1 %}usuario{% else %}usuarios{% endif %}<br>
+            <span class="leaves-muted">
+              {% for perm in role.permissions.all %}
+                {{ perm.content_type.app_label }}.{{ perm.codename }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                Sin permisos globales explícitos
+              {% endfor %}
+            </span>
+          </div>
+          <a class="pos-btn" href="{% url 'access_control:role_edit' role.pk %}">Editar permisos</a>
+        </li>
+      {% empty %}
+        <li>No hay roles registrados. Usa «Sincronizar roles base».</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Asignar roles a un usuario</h2>
+    <form method="post" action="{% url 'access_control:assign_user_roles' %}" class="attendance-form">
+      {% csrf_token %}
+      {% if user_form.non_field_errors %}<div role="alert">{{ user_form.non_field_errors }}</div>{% endif %}
+      {% for field in user_form %}
+        <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Guardar roles de usuario</button>
+    </form>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Usuarios activos y sus roles</h2>
+    <table class="leaves-table">
+      <thead>
+        <tr>
+          <th>Correo</th>
+          <th>Roles asignados</th>
+          <th>Superusuario</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users %}
+          <tr>
+            <td>{{ item.email }}</td>
+            <td>
+              {% for g in item.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+            </td>
+            <td>{% if item.is_superuser %}Sí{% else %}No{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Crear nuevo rol</h2>
+    <form method="post" class="attendance-form">
+      {% csrf_token %}
+      {% if create_form.non_field_errors %}<div role="alert">{{ create_form.non_field_errors }}</div>{% endif %}
+      {% for field in create_form %}
+        <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button class="pos-btn" type="submit">Crear rol</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

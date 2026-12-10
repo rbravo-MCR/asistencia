@@ -1,0 +1,148 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Solicitud #{{ leave_request.pk }} | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <div class="attendance-actions">
+    {% if leave_request.employee.user_id == request.user.pk %}
+      {% if leave_request.kind == "VACATION" %}
+        <a href="{% url 'leaves:vacations' %}">Volver a vacaciones</a>
+      {% else %}
+        <a href="{% url 'leaves:permits' %}">Volver a permisos</a>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'leaves:approvals' %}">Volver a aprobaciones</a>
+    {% endif %}
+  </div>
+
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">SOLICITUD #{{ leave_request.pk }}</span>
+      <h1>
+        {{ leave_request.get_kind_display }}
+        {% if leave_request.permit_type %}· {{ leave_request.get_permit_type_display }}{% endif %}
+      </h1>
+    </div>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <p>
+      <span class="leaves-status leaves-status--{{ leave_request.status }}">
+        {{ leave_request.get_status_display }}
+      </span>
+    </p>
+    <dl class="attendance-comparison">
+      <div>
+        <dt>Empleado</dt>
+        <dd>{{ leave_request.employee.full_name }} ({{ leave_request.employee.employee_number }})<br>{{ leave_request.employee.department.name }}</dd>
+      </div>
+      <div>
+        <dt>Periodo</dt>
+        <dd>
+          {{ leave_request.start_date|date:"d/m/Y" }} al {{ leave_request.end_date|date:"d/m/Y" }}<br>
+          {{ leave_request.days_requested }} {% if leave_request.days_requested == 1 %}día{% else %}días{% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Motivo</dt>
+        <dd>{{ leave_request.reason|linebreaksbr }}</dd>
+      </div>
+      {% if balance %}
+        <div>
+          <dt>Saldo actual del empleado</dt>
+          <dd>Disponibles: {{ balance.available_days }} · En trámite: {{ balance.reserved_days }} · Utilizados: {{ balance.used_days }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </div>
+
+  {% if can_decide and decision_form %}
+    <div class="pos-card attendance-card">
+      <h2>{% if can_manager %}Autorización de jefatura{% else %}Visto bueno de dirección{% endif %}</h2>
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="decide">
+        {% if decision_form.non_field_errors %}<div role="alert">{{ decision_form.non_field_errors }}</div>{% endif %}
+        {% for field in decision_form %}
+          <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="pos-btn pos-btn--primary" type="submit">Guardar decisión</button>
+      </form>
+    </div>
+  {% endif %}
+
+  {% if can_cancel and cancel_form %}
+    <div class="pos-card attendance-card">
+      <h2>Cancelar solicitud</h2>
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="cancel">
+        {% if cancel_form.non_field_errors %}<div role="alert">{{ cancel_form.non_field_errors }}</div>{% endif %}
+        {% for field in cancel_form %}
+          <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="pos-btn" type="submit">Cancelar solicitud</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="pos-card attendance-card">
+    <h2>Historial de decisiones</h2>
+    <ul class="attendance-history">
+      {% for event in events %}
+        <li>
+          <div>
+            <strong>{{ event.get_action_display }}</strong> · {{ event.get_stage_display }}<br>
+            <span class="leaves-muted">
+              {{ event.actor.email }}
+              {% if event.note %}<br>{{ event.note|linebreaksbr }}{% endif %}
+            </span>
+          </div>
+          <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"d/m/Y H:i" }}</time>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if leave_request.kind == "VACATION" %}
+    <div class="pos-card attendance-card">
+      <h2>Movimientos de saldo de esta solicitud</h2>
+      {% include "leaves/_movement_list.html" with movements=movements show_employee=False %}
+    </div>
+  {% endif %}
+
+  {% if hr_notifications %}
+    <div class="pos-card attendance-card">
+      <h2>Notificaciones a Recursos Humanos</h2>
+      <ul class="attendance-history">
+        {% for notif in hr_notifications %}
+          <li>
+            <div>
+              <strong>{{ notif.get_event_display }}</strong><br>
+              {{ notif.message }}<br>
+              <span class="leaves-muted">
+                {% if notif.is_acknowledged %}
+                  Enterado por {{ notif.acknowledged_by.email }} el {{ notif.acknowledged_at|date:"d/m/Y H:i" }}
+                {% else %}
+                  Pendiente de confirmación por RH
+                {% endif %}
+              </span>
+            </div>
+            {% if is_hr and not notif.is_acknowledged %}
+              <form method="post" action="{% url 'leaves:acknowledge_notification' notif.pk %}">
+                {% csrf_token %}
+                <button class="pos-btn" type="submit">Marcar enterado</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

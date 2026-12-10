@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Departamento | MCR{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-departments.css' %}">{% endblock %}
+{% block content %}
+<section class="dep-page dep-form-page"><a class="dep-back" href="{% url 'departments:list' %}">← Departamentos</a><div class="dep-heading"><div><span class="dep-eyebrow">ORGANIZACIÓN</span><h1>{% if object %}Editar departamento{% else %}Nuevo departamento{% endif %}</h1><p>Completa los campos obligatorios.</p></div></div>
+<section class="dep-card"><form method="post" novalidate>{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}<div class="dep-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="dep-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+<div class="dep-actions"><a href="{% url 'departments:list' %}" class="dep-btn">Cancelar</a><button class="dep-btn dep-primary" type="submit">Guardar departamento</button></div>
+</form></section></section>
+{% endblock %}

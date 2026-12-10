@@ -1,0 +1,68 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Vacaciones | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">SOLICITUDES · VACACIONES</span>
+      <h1>Vacaciones</h1>
+      <p>Consulta tu saldo disponible, registra solicitudes y revisa su avance de aprobación.</p>
+    </div>
+  </header>
+
+  <div class="leaves-metrics" aria-label="Resumen de saldo de vacaciones">
+    <div class="leaves-metric">
+      <strong>{{ balance.available_days }}</strong>
+      <span>Días disponibles</span>
+    </div>
+    <div class="leaves-metric">
+      <strong>{{ balance.reserved_days }}</strong>
+      <span>Días en trámite</span>
+    </div>
+    <div class="leaves-metric">
+      <strong>{{ balance.used_days }}</strong>
+      <span>Días utilizados</span>
+    </div>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Nueva solicitud de vacaciones</h2>
+    <form method="post" class="attendance-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="pos-field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Enviar solicitud</button>
+    </form>
+  </div>
+
+  <div class="pos-card attendance-card">
+    <h2>Mis solicitudes de vacaciones</h2>
+    {% include "leaves/_request_list.html" with items=page show_employee=False empty_message="Aún no tienes solicitudes de vacaciones." %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="attendance-actions" aria-label="Páginas de solicitudes">
+      {% if page.has_previous %}<a class="pos-btn" href="?page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="pos-btn" href="?page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+
+  <div class="pos-card attendance-card">
+    <h2>Movimientos de saldo</h2>
+    {% include "leaves/_movement_list.html" with movements=movements show_employee=False %}
+  </div>
+</section>
+{% endblock %}

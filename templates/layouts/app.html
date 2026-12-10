@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>{% block title %}Portal de asistencia | México Car Rental{% endblock %}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon/favicon-16x16.png' %}">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-dashboard.css' %}">
+  <link
+    rel="stylesheet"
+    href="{% static 'css/components.css' %}"
+  >
+  {% block extra_css %}{% endblock %}
+  <script src="{% static 'js/mcr-navigation.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</head>
+<body class="mcr-app">
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  {% include 'components/navigation/icons.html' %}
+  <div class="app-shell" data-app-shell>
+    {% include 'components/navigation/sidebar.html' %}
+    <div class="app-workspace">
+      {% include 'components/navigation/topbar.html' %}
+      <main class="app-main" id="main-content" tabindex="-1">
+        {% if messages %}
+          <div class="flash-messages" role="status">
+            {% for message in messages %}<p class="flash-message">{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <button class="nav-backdrop" type="button" data-nav-backdrop aria-label="Cerrar menú"></button>
+  </div>
+     <script
+    src="{% static 'js/mcr-toast.js' %}"
+    defer
+></script>
+</body>
+</html>

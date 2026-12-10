@@ -1,0 +1,91 @@
+.leaves-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.leaves-metric {
+  padding: 1rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: .75rem;
+  background: var(--surface, #fff);
+}
+
+.leaves-metric strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaves-metric span {
+  display: block;
+  margin-top: .25rem;
+  font-size: .85rem;
+  color: var(--muted, #555);
+}
+
+.leaves-status {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  border: 1px solid var(--border, #d1d5db);
+}
+
+.leaves-status--APPROVED {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.leaves-status--REJECTED {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.leaves-status--CANCELLED {
+  background: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.leaves-status--PENDING_MANAGER,
+.leaves-status--PENDING_DIRECTOR {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.leaves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+}
+
+.leaves-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92rem;
+}
+
+.leaves-table th,
+.leaves-table td {
+  text-align: left;
+  padding: .6rem .5rem;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.leaves-table td.num,
+.leaves-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaves-muted {
+  color: var(--muted, #555);
+  font-size: .88rem;
+}

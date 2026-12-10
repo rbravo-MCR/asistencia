@@ -1,0 +1,21 @@
+<ul class="attendance-history">
+  {% for mov in movements %}
+    <li>
+      <div>
+        <strong>{{ mov.get_kind_display }}</strong>
+        {% if show_employee %} · {{ mov.employee.full_name }}{% endif %}
+        {% if mov.leave_request_id %} · Solicitud #{{ mov.leave_request_id }}{% endif %}
+        <br>
+        <span class="leaves-muted">
+          Disponibles: {% if mov.delta_available > 0 %}+{% endif %}{{ mov.delta_available }} (queda {{ mov.available_after }}) ·
+          En trámite: {% if mov.delta_reserved > 0 %}+{% endif %}{{ mov.delta_reserved }} (queda {{ mov.reserved_after }}) ·
+          Utilizados: {% if mov.delta_used > 0 %}+{% endif %}{{ mov.delta_used }} (queda {{ mov.used_after }})
+          {% if mov.note %}<br>{{ mov.note }}{% endif %}
+        </span>
+      </div>
+      <time datetime="{{ mov.created_at|date:'c' }}">{{ mov.created_at|date:"d/m/Y H:i" }}</time>
+    </li>
+  {% empty %}
+    <li>Aún no hay movimientos de saldo registrados.</li>
+  {% endfor %}
+</ul>

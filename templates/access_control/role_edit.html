@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Editar rol {{ role.name }} | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <a href="{% url 'access_control:roles' %}">Volver a roles y permisos</a>
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">GESTIÓN · SEGURIDAD</span>
+      <h1>Permisos de {{ role.name }}</h1>
+    </div>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Guardar cambios</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

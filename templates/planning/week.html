@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% load static django_htmx %}
+{% block title %}Turnos | México Car Rental{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}"><link rel="stylesheet" href="{% static 'css/mcr-shifts.css' %}">{% endblock %}
+{% block extra_js %}{% htmx_script %}<script defer src="{% static 'js/mcr-shifts.js' %}"></script>{% endblock %}
+{% block content %}
+<section class="pos-page shifts">
+  <a href="{% url 'planning:week' %}{% if employee %}?week={{ filters.cleaned_data.week.isoformat }}{% endif %}">← Calendario de turnos</a>
+  <header class="pos-heading"><div><h1>Asignación de turnos</h1></div></header>
+  {% if has_employees %}
+    <form method="get" class="pos-card shift-filters">
+      {% for field in filters %}<div class="shift-filter"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+      <button class="pos-btn" type="submit">Ver semana</button>
+    </form>
+    {% if employee %}
+      <h2>{{ employee.full_name }}</h2>
+      <p>{{ employee.department.name }} · Semana del {{ filters.cleaned_data.week|date:"j \d\e F \d\e Y" }}</p>
+      <div class="pos-card">
+        {% for day, form, assignment in rows %}{% include 'planning/day.html' %}{% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="panel">No hay empleados activos disponibles para asignar turnos.</p>
+  {% endif %}
+</section>
+{% endblock %}

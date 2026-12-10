@@ -1,0 +1,331 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+
+{% block title %}Departamentos | México Car Rental{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{% static 'css/mcr-departments.css' %}"
+>
+{% endblock %}
+
+{% block content %}
+
+<section class="dep-page">
+
+    <!-- =========================================
+         ENCABEZADO
+         ========================================= -->
+
+    <header class="dep-heading">
+
+        <div>
+            <span class="dep-eyebrow">
+                PERSONAL · ORGANIZACIÓN
+            </span>
+
+            <h1>Departamentos</h1>
+
+            <p>
+                Administra la estructura organizacional
+                de México Car Rental.
+            </p>
+        </div>
+
+        {% if can_add %}
+        <a
+            href="{% url 'departments:create' %}"
+            class="dep-btn dep-primary"
+        >
+            <span aria-hidden="true">+</span>
+            Nuevo departamento
+        </a>
+        {% endif %}
+
+    </header>
+
+
+    <!-- =========================================
+         TABLA DE DEPARTAMENTOS
+         ========================================= -->
+
+    <section class="dep-card">
+
+        <!-- FILTROS -->
+
+        <form
+            method="get"
+            class="dep-filters"
+            role="search"
+        >
+
+            <!-- BUSCADOR -->
+
+            <label for="q" class="sr-only">
+                Buscar departamento
+            </label>
+
+            <input
+                id="q"
+                type="search"
+                name="q"
+                value="{{ search|default:'' }}"
+                placeholder="Buscar por nombre..."
+                class="dep-input"
+            >
+
+
+            <!-- FILTRO DE ESTADO -->
+
+            <label for="status" class="sr-only">
+                Estado del departamento
+            </label>
+
+            <select
+                id="status"
+                name="status"
+                class="dep-input"
+            >
+
+                <option value="">
+                    Todos
+                </option>
+
+                <option
+                    value="active"
+                    {% if status == 'active' %}selected{% endif %}
+                >
+                    Activos
+                </option>
+
+                <option
+                    value="inactive"
+                    {% if status == 'inactive' %}selected{% endif %}
+                >
+                    Inactivos
+                </option>
+
+                <option value="unknown"{% if status == 'unknown' %} selected{% endif %}>
+                    Sin clasificar
+                </option>
+            </select>
+
+
+            <!-- BOTÓN FILTRAR -->
+
+            <button
+                type="submit"
+                class="dep-btn"
+            >
+                Filtrar
+            </button>
+
+        </form>
+
+
+        <!-- =====================================
+             TABLA
+             ===================================== -->
+
+        <div class="dep-table-scroll">
+
+            <table class="dep-table">
+
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Departamento
+                        </th>
+
+                        <th scope="col">
+                            Estado
+                        </th>
+
+                        <th scope="col">
+                            Acciones
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for department in departments %}
+
+                    <tr>
+
+                        <!-- NOMBRE -->
+
+                        <td>
+                            <a
+                                class="dep-name"
+                                href="{% url 'departments:detail' department.pk %}"
+                            >
+                                {{ department.name }}
+                            </a>
+                        </td>
+
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            {% if department.is_active is None %}
+                            <span class="dep-status">Sin clasificar</span>
+                            {% elif department.is_active %}
+
+                            <span class="dep-status dep-status--active">
+                                Activo
+                            </span>
+
+                            {% else %}
+
+                            <span class="dep-status dep-status--inactive">
+                                Inactivo
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACCIONES -->
+
+                        <td>
+
+                            <div class="department-actions">
+
+                                <!-- VER DETALLES -->
+
+                                <a
+                                    href="{% url 'departments:detail' department.pk %}"
+                                    class="action-icon action-icon--view"
+                                    title="Ver departamento"
+                                    aria-label="Ver departamento {{ department.name }}"
+                                >
+                                    <svg
+                                        width="19"
+                                        height="19"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"
+                                        />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </a>
+
+
+                                <!-- EDITAR -->
+
+                                {% if perms.departments.change_department %}
+
+                                <a
+                                    href="{% url 'departments:edit' department.pk %}"
+                                    class="action-icon action-icon--edit"
+                                    title="Editar departamento"
+                                    aria-label="Editar departamento {{ department.name }}"
+                                >
+                                    <svg
+                                        width="19"
+                                        height="19"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M12 20h9"
+                                        />
+                                        <path
+                                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"
+                                        />
+                                    </svg>
+                                </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td
+                            colspan="3"
+                            class="dep-empty"
+                        >
+                            No se encontraron departamentos.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =====================================
+             PAGINACIÓN
+             ===================================== -->
+
+        {% if is_paginated %}
+
+        <nav
+            class="dep-pagination"
+            aria-label="Paginación de departamentos"
+        >
+
+            {% if page_obj.has_previous %}
+
+            <a
+                class="dep-btn"
+                href="?q={{ search|default:''|urlencode }}&status={{ status|default:''|urlencode }}&page={{ page_obj.previous_page_number }}"
+            >
+                ← Anterior
+            </a>
+
+            {% endif %}
+
+
+            <span class="dep-page-number">
+                Página {{ page_obj.number }}
+                de {{ page_obj.paginator.num_pages }}
+            </span>
+
+
+            {% if page_obj.has_next %}
+
+            <a
+                class="dep-btn"
+                href="?q={{ search|default:''|urlencode }}&status={{ status|default:''|urlencode }}&page={{ page_obj.next_page_number }}"
+            >
+                Siguiente →
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}

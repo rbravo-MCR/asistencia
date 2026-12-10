@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% load static django_htmx %}
+{% block extra_js %}{% htmx_script %}{% endblock %}
+{% block title %}Puestos | México Car Rental{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">{% endblock %}
+{% block content %}
+<section class="pos-page">
+  <header class="pos-heading"><div><span class="pos-eyebrow">PERSONAL · ORGANIZACIÓN</span><h1>Puestos</h1><p>Catálogo de puestos laborales de México Car Rental. Los permisos del portal se gestionan por separado.</p></div>
+  {% if can_add %}<a class="pos-btn pos-btn--primary" href="{% url 'positions:create' %}">+ Nuevo puesto</a>{% endif %}</header>
+  <section class="pos-card" aria-label="Listado de puestos">
+  <form method="get" action="{% url 'positions:list' %}" class="pos-filters" role="search"
+        hx-get="{% url 'positions:list' %}" hx-target="#positions-results" hx-swap="innerHTML" hx-sync="this:replace" hx-push-url="true" hx-trigger="submit, input changed delay:400ms from:#position-query, change from:#position-status">
+      <label class="pos-sr-only" for="position-query">Buscar puesto</label>
+      <input class="pos-input" type="search" id="position-query" name="q" value="{{ search }}" placeholder="Buscar puesto...">
+      <label class="pos-sr-only" for="position-status">Filtrar estado</label>
+      <select class="pos-input" id="position-status" name="status">
+          <option value="">Todos los estados</option>
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Activos</option>
+          <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactivos</option>
+      </select><button class="pos-btn" type="submit">Filtrar</button>
+  </form>
+  <div id="positions-results">{% include 'positions/_results.html' %}</div>
+  </section>
+</section>
+{% endblock %}

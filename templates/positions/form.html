@@ -1,0 +1,16 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+{% block title %}{% if object %}Editar puesto{% else %}Nuevo puesto{% endif %} | MCR{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">{% endblock %}
+{% block content %}
+<section class="pos-page"><header class="pos-heading"><div><span class="pos-eyebrow">PERSONAL · ORGANIZACIÓN</span>
+<h1>{% if object %}Editar puesto{% else %}Nuevo puesto{% endif %}</h1><p>Define el puesto laboral, independientemente de los roles y permisos del sistema.</p></div>
+<a class="pos-btn" href="{% url 'positions:list' %}">← Volver al listado</a></header>
+<section class="pos-card pos-form-card"><form method="post" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="pos-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<div class="pos-field"><label for="{{ form.name.id_for_label }}">Nombre del puesto <span aria-hidden="true">*</span></label>{{ form.name }}{% for error in form.name.errors %}<p class="pos-error" role="alert">{{ error }}</p>{% endfor %}</div>
+<div class="pos-field"><label for="{{ form.description.id_for_label }}">Descripción</label>{{ form.description }}{% for error in form.description.errors %}<p class="pos-error" role="alert">{{ error }}</p>{% endfor %}</div>
+<label class="pos-check">{{ form.is_active }} <span>Puesto activo</span></label>{% for error in form.is_active.errors %}<p class="pos-error" role="alert">{{ error }}</p>{% endfor %}
+<div class="pos-form-actions"><a class="pos-btn" href="{% url 'positions:list' %}">Cancelar</a><button class="pos-btn pos-btn--primary" type="submit">Guardar puesto</button></div>
+</form></section></section>
+{% endblock %}

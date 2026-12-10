@@ -1,0 +1,19 @@
+<ul class="attendance-history">
+  {% for item in items %}
+    <li>
+      <div>
+        <strong>
+          #{{ item.pk }} · {{ item.get_kind_display }}{% if item.permit_type %} ({{ item.get_permit_type_display }}){% endif %}
+        </strong>
+        <span class="leaves-status leaves-status--{{ item.status }}">{{ item.get_status_display }}</span>
+        <br>
+        {% if show_employee %}{{ item.employee.full_name }} ({{ item.employee.department.name }}) · {% endif %}
+        {{ item.start_date|date:"d/m/Y" }} al {{ item.end_date|date:"d/m/Y" }} ·
+        {{ item.days_requested }} {% if item.days_requested == 1 %}día{% else %}días{% endif %}
+      </div>
+      <a class="pos-btn" href="{% url 'leaves:detail' item.pk %}">Ver solicitud</a>
+    </li>
+  {% empty %}
+    <li>{{ empty_message|default:"No hay solicitudes registradas." }}</li>
+  {% endfor %}
+</ul>

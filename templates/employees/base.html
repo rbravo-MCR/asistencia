@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Empleados | México Car Rental{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/mcr-departments.css' %}">
+<link rel="stylesheet" href="{% static 'css/mcr-employees.css' %}">
+{% endblock %}
+{% block content %}
+<section class="dep-page">
+    {% block employee_content %}{% endblock %}
+</section>
+{% endblock %}

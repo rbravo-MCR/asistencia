@@ -1,0 +1,12 @@
+{% extends "employees/base.html" %}
+{% block employee_content %}
+<a class="dep-back" href="{% url 'employees:detail' employee.pk %}">← Ficha del empleado</a>
+<header class="dep-heading"><h1>Dar de baja a {{ employee.full_name }}</h1></header>
+<section class="dep-card">
+    <p>Se desactivarán su acceso al portal y su PIN de asistencia. Su expediente y los turnos registrados se conservarán.</p>
+    <form method="post" class="dep-actions">{% csrf_token %}
+        <a class="dep-btn" href="{% url 'employees:detail' employee.pk %}">Cancelar</a>
+        <button type="submit" class="dep-btn">Confirmar baja</button>
+    </form>
+</section>
+{% endblock %}

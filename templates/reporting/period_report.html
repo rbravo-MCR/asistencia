@@ -1,0 +1,182 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Reportes de asistencia | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">GESTIÓN · REPORTES</span>
+      <h1>Reportes por periodo y departamento</h1>
+      <p>Consolidado de turnos, marcajes, incidencias y días de ausencia aprobados, cuadrado contra el detalle por empleado.</p>
+    </div>
+    {% if report %}
+      <a class="pos-btn"
+         href="?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}{% if selected_department %}&amp;department={{ selected_department.pk }}{% endif %}&amp;format=csv">
+        Exportar CSV
+      </a>
+    {% endif %}
+  </header>
+
+  <form method="get" class="pos-card attendance-card attendance-actions">
+    {% for field in form %}
+      <div class="pos-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button class="pos-btn pos-btn--primary" type="submit">Generar reporte</button>
+    {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  </form>
+
+  {% if report %}
+    <div class="leaves-metrics" aria-label="Totales generales del periodo">
+      <div class="leaves-metric">
+        <strong>{{ report.grand_totals.employees_count }}</strong>
+        <span>Empleados incluidos</span>
+      </div>
+      <div class="leaves-metric">
+        <strong>{{ report.grand_totals.entries_recorded }} / {{ report.grand_totals.scheduled_shifts }}</strong>
+        <span>Entradas / turnos programados</span>
+      </div>
+      <div class="leaves-metric">
+        <strong>{{ report.grand_totals.total_incidents }}</strong>
+        <span>Incidencias ({{ report.grand_totals.justified_incidents }} justificadas)</span>
+      </div>
+      <div class="leaves-metric">
+        <strong>{{ report.grand_totals.approved_vacation_days }} / {{ report.grand_totals.approved_permit_days }}</strong>
+        <span>Días vacaciones / permisos aprobados</span>
+      </div>
+    </div>
+
+    <div class="pos-card attendance-card" style="overflow-x: auto;">
+      <h2>Resumen por departamento ({{ report.start|date:"d/m/Y" }} - {{ report.end|date:"d/m/Y" }})</h2>
+      <table class="leaves-table">
+        <thead>
+          <tr>
+            <th>Departamento</th>
+            <th class="num">Empleados</th>
+            <th class="num">Turnos</th>
+            <th class="num">Entradas</th>
+            <th class="num">Completas</th>
+            <th class="num">Retardos</th>
+            <th class="num">Faltas</th>
+            <th class="num">Sin salida</th>
+            <th class="num">Justif.</th>
+            <th class="num">Vac. (d)</th>
+            <th class="num">Perm. (d)</th>
+            <th class="num">Sol. pend.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in report.departments %}
+            <tr>
+              <td><strong>{{ dept.department_name }}</strong></td>
+              <td class="num">{{ dept.totals.employees_count }}</td>
+              <td class="num">{{ dept.totals.scheduled_shifts }}</td>
+              <td class="num">{{ dept.totals.entries_recorded }}</td>
+              <td class="num">{{ dept.totals.complete_shifts }}</td>
+              <td class="num">{{ dept.totals.lates }}</td>
+              <td class="num">{{ dept.totals.absences }}</td>
+              <td class="num">{{ dept.totals.missing_exits }}</td>
+              <td class="num">{{ dept.totals.justified_incidents }}</td>
+              <td class="num">{{ dept.totals.approved_vacation_days }}</td>
+              <td class="num">{{ dept.totals.approved_permit_days }}</td>
+              <td class="num">{{ dept.totals.pending_leave_requests }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="12">No hay datos para el filtro seleccionado.</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if report.departments %}
+          <tfoot>
+            <tr>
+              <th>Total general</th>
+              <th class="num">{{ report.grand_totals.employees_count }}</th>
+              <th class="num">{{ report.grand_totals.scheduled_shifts }}</th>
+              <th class="num">{{ report.grand_totals.entries_recorded }}</th>
+              <th class="num">{{ report.grand_totals.complete_shifts }}</th>
+              <th class="num">{{ report.grand_totals.lates }}</th>
+              <th class="num">{{ report.grand_totals.absences }}</th>
+              <th class="num">{{ report.grand_totals.missing_exits }}</th>
+              <th class="num">{{ report.grand_totals.justified_incidents }}</th>
+              <th class="num">{{ report.grand_totals.approved_vacation_days }}</th>
+              <th class="num">{{ report.grand_totals.approved_permit_days }}</th>
+              <th class="num">{{ report.grand_totals.pending_leave_requests }}</th>
+            </tr>
+          </tfoot>
+        {% endif %}
+      </table>
+    </div>
+
+    {% for dept in report.departments %}
+      <div class="pos-card attendance-card" style="overflow-x: auto;">
+        <h2>Detalle · {{ dept.department_name }}</h2>
+        <table class="leaves-table">
+          <thead>
+            <tr>
+              <th>Empleado</th>
+              <th class="num">Turnos</th>
+              <th class="num">Entradas</th>
+              <th class="num">Salidas</th>
+              <th class="num">Completas</th>
+              <th class="num">Pres./HO</th>
+              <th class="num">Guardias</th>
+              <th class="num">Retardos</th>
+              <th class="num">Faltas</th>
+              <th class="num">Sin salida</th>
+              <th class="num">Justif.</th>
+              <th class="num">Vac. (d)</th>
+              <th class="num">Perm. (d)</th>
+              <th class="num">Sol. pend.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in dept.employees %}
+              <tr>
+                <td>{{ row.employee_name }} <span class="leaves-muted">({{ row.employee_number }})</span></td>
+                <td class="num">{{ row.scheduled_shifts }}</td>
+                <td class="num">{{ row.entries_recorded }}</td>
+                <td class="num">{{ row.exits_recorded }}</td>
+                <td class="num">{{ row.complete_shifts }}</td>
+                <td class="num">{{ row.onsite_entries }}/{{ row.home_office_entries }}</td>
+                <td class="num">{{ row.on_call_shifts }}</td>
+                <td class="num">{{ row.lates }}</td>
+                <td class="num">{{ row.absences }}</td>
+                <td class="num">{{ row.missing_exits }}</td>
+                <td class="num">{{ row.justified_incidents }}</td>
+                <td class="num">{{ row.approved_vacation_days }}</td>
+                <td class="num">{{ row.approved_permit_days }}</td>
+                <td class="num">{{ row.pending_leave_requests }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Subtotal {{ dept.department_name }}</th>
+              <th class="num">{{ dept.totals.scheduled_shifts }}</th>
+              <th class="num">{{ dept.totals.entries_recorded }}</th>
+              <th class="num">{{ dept.totals.exits_recorded }}</th>
+              <th class="num">{{ dept.totals.complete_shifts }}</th>
+              <th class="num">{{ dept.totals.onsite_entries }}/{{ dept.totals.home_office_entries }}</th>
+              <th class="num">{{ dept.totals.on_call_shifts }}</th>
+              <th class="num">{{ dept.totals.lates }}</th>
+              <th class="num">{{ dept.totals.absences }}</th>
+              <th class="num">{{ dept.totals.missing_exits }}</th>
+              <th class="num">{{ dept.totals.justified_incidents }}</th>
+              <th class="num">{{ dept.totals.approved_vacation_days }}</th>
+              <th class="num">{{ dept.totals.approved_permit_days }}</th>
+              <th class="num">{{ dept.totals.pending_leave_requests }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

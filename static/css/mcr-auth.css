@@ -1,0 +1,310 @@
+/* ==========================================================
+   MÉXICO CAR RENTAL
+   Sistema de asistencia — Autenticación
+   ========================================================== */
+
+:root {
+    
+
+    --bg: #080808;
+    --surface: rgba(23, 23, 23, 0.88);
+    --border: rgba(255, 255, 255, 0.10);
+
+    --text-primary: #FFFFFF;
+    --text-muted: #A1A1AA;
+
+    --radius-lg: 24px;
+    --radius-md: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background-dark);
+    color: var(--text-dark-primary);
+    font-family: "Google Sans", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.auth-page {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 32px 20px;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(250, 219, 37, 0.10),
+            transparent 35%
+        ),
+        linear-gradient(145deg, #111111, #050505 65%);
+}
+
+.background-glow {
+    position: absolute;
+    top: -230px;
+    right: -230px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(250, 219, 37, 0.12),
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+.login-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 34px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--mcr-yellow);
+    color: var(--mcr-black);
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.brand-text strong {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.brand-text span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.login-card {
+    padding: 42px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.eyebrow {
+    color: var(--mcr-yellow);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.welcome h1 {
+    margin: 16px 0 12px;
+    font-size: clamp(28px, 5vw, 34px);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.welcome h1 span {
+    color: var(--mcr-yellow);
+}
+
+.welcome p {
+    margin: 0 0 34px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.form-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    outline: none;
+    background: #1D1D1D;
+    color: var(--mcr-white);
+    font: inherit;
+    font-size: 14px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-input::placeholder {
+    color: #777777;
+}
+
+.form-input:focus {
+    border-color: var(--mcr-yellow);
+    box-shadow: 0 0 0 3px rgba(250, 219, 37, 0.12);
+}
+
+.login-button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 54px;
+    margin-top: 32px;
+    padding: 0 20px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--mcr-yellow);
+    color: var(--mcr-black);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.login-button:hover {
+    background: #FFE45A;
+    transform: translateY(-2px);
+}
+
+.login-button:focus-visible {
+    outline: 3px solid var(--mcr-white);
+    outline-offset: 3px;
+}
+
+.login-button span {
+    font-size: 22px;
+}
+
+.alert-error {
+    margin-bottom: 24px;
+    padding: 14px;
+    border: 1px solid rgba(184, 17, 17, 0.45);
+    border-radius: 10px;
+    background: rgba(184, 17, 17, 0.12);
+    color: #FFB3B3;
+    font-size: 13px;
+}
+
+.field-error {
+    display: block;
+    margin-top: 8px;
+    color: #FFB3B3;
+    font-size: 12px;
+}
+
+.login-footer {
+    margin-top: 36px;
+    color: #888888;
+    text-align: center;
+    font-size: 12px;
+}
+
+.page-footer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+    color: #777777;
+    font-size: 11px;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 32px 24px;
+    }
+
+    .brand {
+        margin-bottom: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* Identidad corporativa México Car Rental */
+
+.brand--logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 24px;
+}
+
+.brand-logo {
+    display: block;
+    width: 260px;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.brand-subtitle {
+    margin-top: -30px;
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .brand-logo {
+        width: 220px;
+    }
+
+    .brand-subtitle {
+        margin-top: -25px;
+        font-size: 9px;
+    }
+}

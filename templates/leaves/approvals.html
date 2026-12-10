@@ -1,0 +1,98 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Aprobaciones | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">SOLICITUDES · APROBACIONES</span>
+      <h1>Aprobaciones de vacaciones y permisos</h1>
+      <p>Resuelve autorizaciones pendientes según tu rol y consulta los avisos a RH.</p>
+    </div>
+    {% if is_hr %}
+      <div>
+        <a class="pos-btn pos-btn--primary" href="{% url 'leaves:balances' %}">Saldos de vacaciones</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <nav class="attendance-actions" aria-label="Bandejas por rol">
+    {% for key, label in scope_tabs %}
+      <a class="pos-btn{% if scope == key %} pos-btn--primary{% endif %}"
+         href="?scope={{ key }}"
+         {% if scope == key %}aria-current="page"{% endif %}>
+        {{ label }}{% if key == "hr" and unread_count %} ({{ unread_count }}){% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="attendance-actions" style="margin-top: .75rem;">
+    <a class="pos-btn{% if not show_all %} pos-btn--primary{% endif %}" href="?scope={{ scope }}">
+      {% if scope == "hr" %}Notificaciones pendientes{% else %}Pendientes{% endif %}
+    </a>
+    <a class="pos-btn{% if show_all %} pos-btn--primary{% endif %}" href="?scope={{ scope }}&amp;filter=all">
+      Historial completo
+    </a>
+  </div>
+
+  {% if scope == "hr" %}
+    <div class="pos-card attendance-card">
+      <h2>Notificaciones a Recursos Humanos</h2>
+      <ul class="attendance-history">
+        {% for notif in notifications_page %}
+          <li>
+            <div>
+              <strong>{{ notif.get_event_display }}</strong><br>
+              {{ notif.message }}<br>
+              <span class="leaves-muted">
+                Emitida el {{ notif.created_at|date:"d/m/Y H:i" }}
+                {% if notif.is_acknowledged %}
+                  · Enterado por {{ notif.acknowledged_by.email }} ({{ notif.acknowledged_at|date:"d/m/Y H:i" }})
+                {% else %}
+                  · Pendiente de enterado
+                {% endif %}
+              </span>
+            </div>
+            <div class="attendance-actions">
+              <a class="pos-btn" href="{% url 'leaves:detail' notif.leave_request_id %}">Ver solicitud</a>
+              {% if not notif.is_acknowledged %}
+                <form method="post" action="{% url 'leaves:acknowledge_notification' notif.pk %}">
+                  {% csrf_token %}
+                  <button class="pos-btn pos-btn--primary" type="submit">Marcar enterado</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li>No hay notificaciones en esta vista.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="pos-card attendance-card">
+      <h2>Solicitudes aprobadas y canceladas</h2>
+      {% include "leaves/_request_list.html" with items=page show_employee=True empty_message="No hay solicitudes aprobadas ni canceladas todavía." %}
+    </div>
+  {% else %}
+    <div class="pos-card attendance-card">
+      <h2>
+        {% if scope == "manager" %}Solicitudes de mi equipo{% else %}Solicitudes para visto bueno de dirección{% endif %}
+      </h2>
+      {% include "leaves/_request_list.html" with items=page show_employee=True empty_message="No hay solicitudes en esta bandeja." %}
+    </div>
+  {% endif %}
+
+  {% if page.has_other_pages %}
+    <nav class="attendance-actions" aria-label="Páginas de aprobaciones">
+      {% if page.has_previous %}<a class="pos-btn" href="?scope={{ scope }}{% if show_all %}&amp;filter=all{% endif %}&amp;page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="pos-btn" href="?scope={{ scope }}{% if show_all %}&amp;filter=all{% endif %}&amp;page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

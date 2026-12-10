@@ -1,0 +1,18 @@
+<form data-weekday="{{ day.weekday }}" id="day-{{ day.isoformat }}" class="shift-day" method="post" action="{% url 'planning:save_day' employee.pk day.isoformat %}"
+      hx-post="{% url 'planning:save_day' employee.pk day.isoformat %}" hx-target="this" hx-swap="outerHTML"
+      aria-label="Turno del {{ day|date:'l j' }}">
+    {% csrf_token %}
+    <strong>{{ day|date:"l j"|capfirst }}</strong>
+    {% if assignment and not form.can_guard %}
+      {% if assignment.modality == "HOME_OFFICE" or assignment.on_call %}
+        <small>Asignación guardada: {{ assignment.get_modality_display }}{% if assignment.on_call %} · Guardia{% endif %}.</small>
+      {% endif %}
+    {% endif %}
+    <input type="hidden" name="previous_slot" value="{{ assignment.slot_id|default_if_none:'' }}">
+    <div class="shift-mode"><label for="{{ form.slot.id_for_label }}">Horario</label>{{ form.slot }}<small data-ordinary-hours hidden></small>{{ form.slot.errors }}</div>
+    {% include 'components/modality_field.html' %}
+    {% if form.can_guard %}<label class="shift-guard">{{ form.on_call }} Guardia</label>{% endif %}
+    <button type="submit" class="pos-btn">Guardar</button>
+    {% if saved %}<small class="shift-feedback" role="status">{{ saved }}</small>{% endif %}
+    {{ form.non_field_errors }}
+</form>

@@ -1,0 +1,31 @@
+{% extends "employees/base.html" %}
+{% block employee_content %}
+<a class="dep-back" href="{% url 'employees:list' %}">← Empleados</a>
+<header class="dep-heading"><h1>{% if employee %}Editar empleado{% else %}Nuevo empleado{% endif %}</h1></header>
+<form method="post" class="emp-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for section, fields in form.sections %}
+    <section class="dep-card">
+        <h2>{{ section }}</h2>
+        <div class="emp-grid">
+            {% for field in fields %}
+            <div class="dep-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+    {% if not employee %}
+    <p>La contraseña provisional del portal será <strong>{{ provisional_password }}</strong>. El empleado elegirá su contraseña en el primer acceso.</p>
+    {% endif %}
+    <div class="dep-actions">
+        <a class="dep-btn" href="{% if employee %}{% url 'employees:detail' employee.pk %}{% else %}{% url 'employees:list' %}{% endif %}">Cancelar</a>
+        <button type="submit" class="dep-btn dep-primary">Guardar empleado</button>
+    </div>
+</form>
+{% endblock %}
