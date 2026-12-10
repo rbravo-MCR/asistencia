@@ -1,0 +1,102 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Calendario de turnos | México Car Rental{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+<link rel="stylesheet" href="{% static 'css/mcr-calendar.css' %}">
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/mcr-calendar.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="calendar" data-calendar>
+  <header class="pos-heading"><div><h1>Calendario de turnos</h1>
+    <p>Arrastra un empleado a un turno, o selecciónalo y pulsa Asignar.</p></div>
+    <a class="pos-btn" href="{% url 'planning:employee_week' %}">Vista por empleado</a>
+  </header>
+
+  <p class="status-badge status-onsite cal-hours">
+    Horario presencial · Lunes a viernes · {{ onsite_start|time:"H:i" }}–{{ onsite_end|time:"H:i" }}
+  </p>
+  <ul class="cal-colors" aria-label="Leyenda de colores">
+    <li class="status-badge status-onsite"><i aria-hidden="true"></i>Presencial</li>
+    <li class="status-badge status-home"><i aria-hidden="true"></i>Home Office</li>
+    <li class="status-badge status-rest"><i aria-hidden="true"></i>Sin turno</li>
+    <li class="status-badge status-duty"><i aria-hidden="true"></i>Guardia</li>
+  </ul>
+  <div class="cal-toolbar">
+    <nav aria-label="Semana del calendario">
+      {% if previous %}<a class="cal-arrow" aria-label="Semana anterior" href="?week={{ previous.isoformat }}">‹</a>{% endif %}
+      <strong>{{ monday|date:"j M" }} – {{ sunday|date:"j M Y" }}</strong>
+      {% if following %}<a class="cal-arrow" aria-label="Semana siguiente" href="?week={{ following.isoformat }}">›</a>{% endif %}
+    </nav>
+    <form method="get"><label for="week-picker">Semana del</label>
+      <input id="week-picker" type="date" name="week" required value="{{ monday.isoformat }}">
+      <button class="pos-btn" type="submit">Ver</button>
+    </form>
+  </div>
+  {% if perms.planning.add_shiftslot %}
+  <details class="cal-new" {% if slot_form.errors %}open{% endif %}>
+    <summary>Crear turno</summary>
+    <form method="post" action="{% url 'planning:create_slot' %}">
+      {% csrf_token %}
+      {% for field in slot_form %}<div class="cal-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Guardar turno</button>
+      {{ slot_form.non_field_errors }}
+    </form>
+  </details>
+  {% endif %}
+  <div class="cal-board">
+    <aside class="cal-roster" aria-label="Empleados disponibles">
+      <h2>Empleados</h2>
+      {% if people %}
+        <label for="employee-search" class="pos-sr-only">Buscar empleado</label>
+        <input type="search" id="employee-search" placeholder="Buscar empleado">
+        <ul>{% for person in people %}
+          <li><button type="button" draggable="true" class="cal-person" data-person="{{ person.pk }}"
+                     data-name="{{ person.full_name }}" aria-pressed="false">
+            <span class="cal-grip" aria-hidden="true">⠿</span>
+            <span><strong>{{ person.full_name }}</strong><small>{{ person.employee_number }} · {{ person.department.name }}</small></span>
+          </button></li>
+        {% endfor %}</ul>
+        <p id="empty-search" hidden>Sin coincidencias.</p>
+      {% else %}
+        <p>No hay empleados activos disponibles.</p>
+      {% endif %}
+    </aside>
+    <div class="cal-week" aria-label="Turnos de la semana">
+      {% for day, column in days %}
+      <section class="cal-day" data-date="{{ day.isoformat }}">
+        <h2>{{ day|date:"D"|capfirst }} <span>{{ day|date:"j" }}</span></h2>
+        {% if column.unscheduled %}
+          <section class="cal-pending" aria-label="Horario pendiente">
+            <h3>Horario pendiente</h3>
+            {% for item in column.unscheduled %}
+              <a class="cal-booking status-badge {% if item.modality == 'HOME_OFFICE' %}status-home{% else %}status-onsite{% endif %}"
+                 href="{% url 'planning:employee_week' %}?employee={{ item.employee_id }}&amp;week={{ day.isoformat }}#day-{{ day.isoformat }}">
+                <strong>{{ item.employee.full_name }}</strong><small>{{ item.get_modality_display }}</small>{% if item.on_call %} <b class="cal-duty">Guardia</b>{% endif %}
+                <span>{% if day.weekday >= 5 and item.modality == 'ONSITE' and not item.on_call %}Revisar fin de semana{% else %}Elegir horario{% endif %}</span>
+              </a>
+            {% endfor %}
+          </section>
+        {% endif %}
+        {% for slot, occupants in column.slots %}
+        <article class="cal-slot" data-slot="{{ slot.pk|default_if_none:'presencial' }}" aria-label="{{ slot.label }} {{ slot.start|time:'H:i' }}">
+          <h3>{{ slot.label }}</h3>
+          <ul>{% for item in occupants %}
+            <li><a class="cal-booking status-badge {% if item.modality == 'HOME_OFFICE' %}status-home{% else %}status-onsite{% endif %}" data-assigned="{{ item.employee_id }}" href="{% url 'planning:employee_week' %}?employee={{ item.employee_id }}&amp;week={{ day.isoformat }}#day-{{ day.isoformat }}">
+              <strong>{{ item.employee.full_name }}</strong><small>{{ item.get_modality_display }}</small>{% if item.on_call %} <b class="cal-duty">Guardia</b>{% endif %}
+            </a></li>
+          {% endfor %}</ul>
+          <form method="post" action="{% if slot.pk %}{% url 'planning:assign_slot' slot.pk %}{% else %}{% url 'planning:assign_standard' day.isoformat %}{% endif %}">
+            {% csrf_token %}<input type="hidden" name="employee"><input type="hidden" name="previous">
+            <button type="submit" class="cal-assign">Asignar</button>
+          </form>
+        </article>
+        {% empty %}<p class="cal-empty">Sin turnos</p>{% endfor %}
+
+      </section>
+      {% endfor %}
+    </div>
+  </div>
+  <p role="status" class="cal-status" data-status></p>
+</section>
+{% endblock %}

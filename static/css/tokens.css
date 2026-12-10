@@ -1,0 +1,115 @@
+/* ==========================================================
+   MÉXICO CAR RENTAL
+   Design System MCR 2.0
+   Tokens de diseño globales
+   ========================================================== */
+
+:root {
+
+    /* ========================================
+       IDENTIDAD CORPORATIVA
+       ======================================== */
+
+    --mcr-black: #000000;
+    --mcr-yellow: #FADB25;
+    --mcr-white: #FFFFFF;
+    --mcr-brown: #2B261A;
+
+    --mcr-blue: #1275B5;
+    --mcr-green: #67CF55;
+    --mcr-red: #B81111;
+
+
+    /* ========================================
+       MODALIDADES DE TRABAJO
+       ======================================== */
+
+    --work-home: #1275B5;
+    --work-onsite: #FADB25;
+    --work-rest: #64748B;
+
+
+    /* ========================================
+       VACACIONES Y PERMISOS
+       ======================================== */
+
+    --vacation: #8B5CF6;
+
+    --leave-paid: #0D9488;
+    --leave-unpaid: #EA580C;
+
+    --justification: #DB2777;
+
+
+    /* ========================================
+       TURNOS Y PLANIFICACIÓN
+       ======================================== */
+
+    --work-duty: var(--mcr-green);
+    --shift-change: #6366F1;
+
+
+    /* ========================================
+       ESTADOS DEL SISTEMA
+       ======================================== */
+
+    --status-pending: #D97706;
+    --status-approved: #15803D;
+    --status-rejected: #B91C1C;
+
+    --status-info: #1275B5;
+    --status-success: #15803D;
+    --status-warning: #D97706;
+    --status-error: #B91C1C;
+
+
+    /* ========================================
+       SUPERFICIES — MODO CLARO
+       ======================================== */
+
+    --background: #F8FAFC;
+    --surface: #FFFFFF;
+
+    --border: #E2E8F0;
+
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+
+
+    /* ========================================
+       SUPERFICIES — MODO OSCURO
+       ======================================== */
+
+    --background-dark: #080808;
+    --surface-dark: #141414;
+    --surface-dark-secondary: #1D1D1D;
+
+    --border-dark: rgba(255, 255, 255, 0.10);
+
+    --text-dark-primary: #FFFFFF;
+    --text-dark-secondary: #A1A1AA;
+
+
+    /* ========================================
+       BORDES Y SOMBRAS
+       ======================================== */
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+
+    --shadow-card: 0 8px 30px rgba(15, 23, 42, 0.05);
+
+    --shadow-modal: 0 24px 70px rgba(0, 0, 0, 0.20);
+
+
+    /* ========================================
+       TRANSICIONES
+       ======================================== */
+
+    --transition-fast: 150ms ease;
+    --transition-normal: 220ms ease;
+
+}

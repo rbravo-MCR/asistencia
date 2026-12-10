@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Asistencia | México Car Rental{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}"><link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/mcr-attendance.js' %}"></script>{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading"><div><h1>Asistencia</h1></div></header>
+  {% if errors %}
+    <div class="pos-errors" role="alert" tabindex="-1" data-attendance-errors>
+      {% for errors_for_field in errors %}{{ errors_for_field }}{% endfor %}
+    </div>
+  {% endif %}
+  {% if not requires_attendance %}
+    <p class="pos-card attendance-card">Tu puesto está exento de marcaje.</p>
+  {% endif %}
+  {% for row in rows %}
+    <section class="pos-card attendance-card" aria-labelledby="shift-{{ row.shift.date|date:'Y-m-d' }}">
+      <h2 id="shift-{{ row.shift.date|date:'Y-m-d' }}">{{ row.shift.date|date:"l j \d\e F" }}</h2>
+      <p>{{ row.shift.slot }} · {{ row.shift.get_modality_display }}{% if row.shift.on_call %} · Guardia{% endif %}</p>
+      {% if row.complete %}
+        <p>Entrada y salida registradas.</p>
+      {% elif row.shift.modality == 'ONSITE' and not centers %}
+        <p>Necesitas un centro de trabajo autorizado. Comunícate con RH.</p>
+      {% else %}
+        <form method="post" class="attendance-form"{% if row.shift.modality == 'ONSITE' %} data-onsite-punch{% endif %}>
+          {% csrf_token %}
+          <input type="hidden" name="date" value="{{ row.shift.date|date:'Y-m-d' }}">
+          <input type="hidden" name="kind" value="{% if row.entered %}OUT{% else %}IN{% endif %}">
+          <div class="pos-field">{{ row.form.pin.label_tag }}{{ row.form.pin }}</div>
+          {% if row.shift.modality == 'ONSITE' %}
+            <div class="pos-field">{{ row.form.center.label_tag }}{{ row.form.center }}{{ row.form.latitude }}{{ row.form.longitude }}{{ row.form.accuracy }}</div>
+            <p class="attendance-location" role="status" data-location-status>El navegador solicitará tu ubicación al registrar.</p>
+            <noscript><p>Habilita JavaScript para compartir tu ubicación.</p></noscript>
+          {% endif %}
+          <button class="pos-btn pos-btn--primary" type="submit">Registrar {% if row.entered %}salida{% else %}entrada{% endif %}</button>
+        </form>
+      {% endif %}
+    </section>
+  {% empty %}
+    {% if requires_attendance %}<p class="pos-card attendance-card">No tienes un turno con horario disponible para marcar.</p>{% endif %}
+  {% endfor %}
+  <section class="pos-card attendance-card" aria-labelledby="attendance-history">
+    <h2 id="attendance-history">Marcajes recientes</h2>
+    {% if history %}
+      <ul class="attendance-history">
+        {% for punch in history %}
+          <li>
+            <div><strong>{{ punch.get_kind_display }}</strong><br>Jornada del {{ punch.date|date:"d/m/Y" }} · {{ punch.get_modality_display }}{% if punch.center %} · {{ punch.center }}{% endif %}</div>
+            <time datetime="{{ punch.occurred_at|date:'c' }}">{{ punch.occurred_at|date:"d/m/Y H:i" }}</time>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aún no tienes marcajes.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

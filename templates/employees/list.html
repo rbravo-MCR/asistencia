@@ -1,0 +1,41 @@
+{% extends "employees/base.html" %}
+{% block employee_content %}
+<header class="dep-heading">
+    <h1>Empleados</h1>
+    {% if can_add %}<a class="dep-btn dep-primary" href="{% url 'employees:create' %}">+ Nuevo empleado</a>{% endif %}
+</header>
+<section class="dep-card" aria-label="Directorio de empleados">
+    <form class="dep-filters" method="get" role="search">
+        <label for="q" class="sr-only">Buscar empleado, puesto o departamento</label>
+        <input id="q" class="dep-input" name="q" type="search" placeholder="Nombre, número, puesto o departamento" value="{{ query }}">
+        <label for="estado" class="sr-only">Estado del empleado</label>
+        <select name="estado" id="estado" class="dep-input">
+            <option value="">Todos los estados</option>
+            <option value="activo"{% if status == 'activo' %} selected{% endif %}>Activo</option>
+            <option value="baja"{% if status == 'baja' %} selected{% endif %}>Baja</option>
+        </select>
+        <button class="dep-btn">Filtrar</button>
+    </form>
+    <div class="dep-table-scroll">
+        <table class="dep-table">
+            <thead><tr><th>Nombre completo</th><th>Puesto</th><th>Departamento</th><th>Estado</th></tr></thead>
+            <tbody>
+                {% for employee in page %}
+                <tr>
+                    <td><a class="dep-name" href="{% url 'employees:detail' employee.pk %}">{{ employee.full_name }}</a><small class="emp-number">{{ employee.employee_number }}</small></td>
+                    <td>{{ employee.position|default:"—" }}</td><td>{{ employee.department }}</td>
+                    <td>{% include "employees/status.html" %}</td>
+                </tr>
+                {% empty %}<tr><td colspan="4" class="dep-empty">No se encontraron empleados.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="dep-pagination" aria-label="Páginas de empleados">
+        {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Anterior</a>{% endif %}
+        <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Siguiente</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

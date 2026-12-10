@@ -1,0 +1,6 @@
+{% if snapshot %}
+  {{ snapshot.schedule|default:'Horario pendiente' }}<br>
+  {{ snapshot.modality }}{% if snapshot.on_call %} · Guardia{% endif %}
+{% else %}
+  Sin turno
+{% endif %}

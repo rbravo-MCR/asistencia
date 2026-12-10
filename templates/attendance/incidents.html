@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Justificaciones | México Car Rental{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}"><link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading"><div><h1>Justificaciones de asistencia</h1></div></header>
+  {% if team_available %}
+    <nav class="attendance-actions" aria-label="Alcance de incidencias">
+      <a class="pos-btn{% if not team_view %} pos-btn--primary{% endif %}" href="?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}"{% if not team_view %} aria-current="page"{% endif %}>Mis incidencias</a>
+      <a class="pos-btn{% if team_view %} pos-btn--primary{% endif %}" href="?scope=team&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}"{% if team_view %} aria-current="page"{% endif %}>Mi equipo</a>
+    </nav>
+  {% endif %}
+  <form method="get" class="pos-card attendance-card attendance-actions">
+    {% if team_view %}<input type="hidden" name="scope" value="team">{% endif %}
+    {% for field in form %}<div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="pos-btn" type="submit">Ver periodo</button>
+    {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  </form>
+  <div class="pos-card attendance-card">
+    <ul class="attendance-history">
+      {% for row in page %}
+        <li>
+          <div><strong>{{ row.get_kind_display }}</strong><br>
+            {% if team_view %}{{ row.employee.full_name }} · {% endif %}{{ row.date|date:"d/m/Y" }} · {{ row.get_decision_display|default:'Sin justificar' }}
+          </div>
+          <a class="pos-btn" href="{% url 'attendance:incident' row.employee.pk row.date|date:'Y-m-d' row.kind %}" aria-label="Ver {{ row.get_kind_display }} de {{ row.employee.full_name }} del {{ row.date|date:'d/m/Y' }}">Ver incidencia</a>
+        </li>
+      {% empty %}
+        <li>No hay incidencias en este periodo.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="attendance-actions" aria-label="Páginas de incidencias">
+      {% if page.has_previous %}<a class="pos-btn" href="?scope={% if team_view %}team{% else %}mine{% endif %}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}&amp;page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="pos-btn" href="?scope={% if team_view %}team{% else %}mine{% endif %}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}&amp;page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+
+{% block title %}Dashboard | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <section class="dashboard-hero" aria-label="Resumen principal">
+    <div>
+      <span class="dashboard-eyebrow">
+        <span class="dashboard-eyebrow-dot" aria-hidden="true"></span>
+        {% for badge in role_badges %}{{ badge }}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </span>
+      <h1>Hola, {{ display_name }}<span class="dashboard-title-dot">.</span></h1>
+      <p>
+        Resumen operativo de asistencia, incidencias y solicitudes pendientes según tu rol en México Car Rental.
+      </p>
+    </div>
+    <div class="dashboard-hero-date">
+      <span class="dashboard-date-label">HOY</span>
+      <strong>{{ today|date:"d" }}</strong>
+      <span>{{ today|date:"M Y" }}</span>
+    </div>
+  </section>
+
+  <section aria-label="Indicadores principales">
+    <div class="dashboard-grid">
+      <article class="dashboard-stat dashboard-stat--main">
+        <div class="dashboard-stat-top">
+          <span class="dashboard-stat-icon dashboard-stat-icon--yellow" aria-hidden="true">⏱</span>
+          <span class="dashboard-stat-tag">Hoy</span>
+        </div>
+        {% if team_attendance %}
+          <span class="dashboard-stat-label">Asistencia del alcance hoy</span>
+          <div class="dashboard-stat-value">{{ team_attendance.entered_today }}/{{ team_attendance.scheduled_today }}</div>
+          <p>
+            {{ team_attendance.active_employees }} empleados activos visibles.
+            {% if own_attendance %}<br>Tu jornada: <strong>{{ own_attendance.label }}</strong>.{% endif %}
+          </p>
+        {% elif own_attendance %}
+          <span class="dashboard-stat-label">Tu asistencia hoy</span>
+          <div class="dashboard-stat-value" style="font-size: 1.45rem;">{{ own_attendance.label }}</div>
+          <p>
+            <a href="{% url 'attendance:portal' %}">Ir al portal de asistencia</a>
+          </p>
+        {% else %}
+          <span class="dashboard-stat-label">Asistencia</span>
+          <div class="dashboard-stat-value dashboard-stat-value--pending">—</div>
+          <p>Sin ficha de empleado asociada.</p>
+        {% endif %}
+      </article>
+
+      <article class="dashboard-stat">
+        <div class="dashboard-stat-top">
+          <span class="dashboard-stat-icon dashboard-stat-icon--blue" aria-hidden="true">!</span>
+          <span class="dashboard-stat-tag dashboard-stat-tag--neutral">Últimos 7 días</span>
+        </div>
+        {% if has_team or request.user.is_superuser %}
+          <span class="dashboard-stat-label">Justificaciones por revisar</span>
+          <div class="dashboard-stat-value">{{ pending_justifications_count }}</div>
+          <p>
+            Incidencias personales recientes: {{ own_recent_incidents|length }}.
+            {% if own_employee %}<a href="{% url 'attendance:incidents' %}{% if has_team %}?scope=team{% endif %}">Ver incidencias</a>{% endif %}
+          </p>
+        {% else %}
+          <span class="dashboard-stat-label">Mis incidencias (7 días)</span>
+          <div class="dashboard-stat-value">{{ own_recent_incidents|length }}</div>
+          <p>
+            {% if own_employee %}<a href="{% url 'attendance:incidents' %}">Revisar y justificar</a>{% else %}Sin incidencias.{% endif %}
+          </p>
+        {% endif %}
+      </article>
+
+      <article class="dashboard-stat">
+        <div class="dashboard-stat-top">
+          <span class="dashboard-stat-icon dashboard-stat-icon--gold" aria-hidden="true">✓</span>
+          <span class="dashboard-stat-tag">Pendientes</span>
+        </div>
+        {% if can_reports %}
+          <span class="dashboard-stat-label">Aprobaciones y avisos RH</span>
+          <div class="dashboard-stat-value">{{ total_actionable_approvals }}</div>
+          <p>
+            {% if pending_manager_count %}Jefatura: {{ pending_manager_count }} · {% endif %}
+            {% if pending_director_count %}Dirección: {{ pending_director_count }} · {% endif %}
+            {% if unread_hr_count %}RH: {{ unread_hr_count }} · {% endif %}
+            <a href="{% url 'leaves:approvals' %}">Abrir bandeja</a>
+          </p>
+        {% else %}
+          <span class="dashboard-stat-label">Mis solicitudes en trámite</span>
+          <div class="dashboard-stat-value">{{ own_pending_leaves_count }}</div>
+          <p>
+            <a href="{% url 'leaves:vacations' %}">Vacaciones</a> · <a href="{% url 'leaves:permits' %}">Permisos</a>
+          </p>
+        {% endif %}
+      </article>
+
+      <article class="dashboard-stat">
+        <div class="dashboard-stat-top">
+          <span class="dashboard-stat-icon dashboard-stat-icon--purple" aria-hidden="true">☀</span>
+          <span class="dashboard-stat-tag dashboard-stat-tag--neutral">{% if own_balance %}Saldo{% else %}Gestión{% endif %}</span>
+        </div>
+        {% if own_balance %}
+          <span class="dashboard-stat-label">Días de vacaciones disponibles</span>
+          <div class="dashboard-stat-value">{{ own_balance.available_days }}</div>
+          <p>
+            En trámite: {{ own_balance.reserved_days }} · Utilizados: {{ own_balance.used_days }}.
+            {% if can_reports %}<br><a href="{% url 'reporting:period_report' %}">Ver reportes</a>{% endif %}
+          </p>
+        {% elif can_reports %}
+          <span class="dashboard-stat-label">Reportes de periodo</span>
+          <div class="dashboard-stat-value" style="font-size: 1.45rem;">Disponible</div>
+          <p><a href="{% url 'reporting:period_report' %}">Consultar reporte por departamento</a></p>
+        {% else %}
+          <span class="dashboard-stat-label">Cuenta</span>
+          <div class="dashboard-stat-value dashboard-stat-value--pending">—</div>
+          <p>Portal interno México Car Rental.</p>
+        {% endif %}
+      </article>
+    </div>
+  </section>
+
+  <section class="dashboard-columns" aria-label="Detalle operativo">
+    <div class="dashboard-card">
+      <div class="dashboard-card-heading">
+        <h2>Incidencias y asistencia reciente</h2>
+        {% if own_employee %}
+          <a class="pos-btn" href="{% url 'attendance:portal' %}">Marcar asistencia</a>
+        {% endif %}
+      </div>
+
+      {% if pending_justifications %}
+        <h3 style="font-size: .95rem; margin: 0 0 .5rem;">Justificaciones pendientes de revisión</h3>
+        <ul class="attendance-history">
+          {% for case in pending_justifications %}
+            <li>
+              <div>
+                <strong>{{ case.get_kind_display }}</strong> · {{ case.employee.full_name }}<br>
+                <span class="leaves-muted">{{ case.date|date:"d/m/Y" }} · {{ case.get_decision_display }}</span>
+              </div>
+              {% if own_employee %}
+                <a class="pos-btn" href="{% url 'attendance:incident' case.employee_id case.date|date:'Y-m-d' case.kind %}">Revisar</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if own_employee %}
+        <h3 style="font-size: .95rem; margin: 1rem 0 .5rem;">Mis incidencias ({{ week_start|date:"d/m" }} - {{ today|date:"d/m" }})</h3>
+        <ul class="attendance-history">
+          {% for row in own_recent_incidents %}
+            <li>
+              <div>
+                <strong>{{ row.get_kind_display }}</strong> · {{ row.date|date:"d/m/Y" }}<br>
+                <span class="leaves-muted">{{ row.get_decision_display|default:"Sin justificar" }}</span>
+              </div>
+              <a class="pos-btn" href="{% url 'attendance:incident' own_employee.pk row.date|date:'Y-m-d' row.kind %}">Ver</a>
+            </li>
+          {% empty %}
+            <li>Sin incidencias registradas en los últimos 7 días.</li>
+          {% endfor %}
+        </ul>
+      {% elif not pending_justifications %}
+        <p class="leaves-muted">No hay justificaciones pendientes por revisar.</p>
+      {% endif %}
+    </div>
+
+    <div class="dashboard-card">
+      <div class="dashboard-card-heading">
+        <h2>Solicitudes pendientes</h2>
+        {% if can_reports %}
+          <a class="pos-btn" href="{% url 'leaves:approvals' %}">Bandeja</a>
+        {% elif own_employee %}
+          <a class="pos-btn" href="{% url 'leaves:vacations' %}">Solicitar</a>
+        {% endif %}
+      </div>
+
+      {% if pending_manager_leaves %}
+        <h3 style="font-size: .95rem; margin: 0 0 .5rem;">Por autorizar (Jefatura)</h3>
+        <ul class="attendance-history">
+          {% for item in pending_manager_leaves %}
+            <li>
+              <div>
+                <strong>#{{ item.pk }} · {{ item.get_kind_display }}</strong><br>
+                <span class="leaves-muted">{{ item.employee.full_name }} · {{ item.start_date|date:"d/m/Y" }} - {{ item.end_date|date:"d/m/Y" }}</span>
+              </div>
+              <a class="pos-btn" href="{% url 'leaves:detail' item.pk %}">Resolver</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if pending_director_leaves %}
+        <h3 style="font-size: .95rem; margin: 1rem 0 .5rem;">Visto bueno (Dirección)</h3>
+        <ul class="attendance-history">
+          {% for item in pending_director_leaves %}
+            <li>
+              <div>
+                <strong>#{{ item.pk }} · {{ item.get_kind_display }}</strong><br>
+                <span class="leaves-muted">{{ item.employee.full_name }} · {{ item.start_date|date:"d/m/Y" }} - {{ item.end_date|date:"d/m/Y" }}</span>
+              </div>
+              <a class="pos-btn" href="{% url 'leaves:detail' item.pk %}">Revisar</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if unread_hr_notifications %}
+        <h3 style="font-size: .95rem; margin: 1rem 0 .5rem;">Notificaciones pendientes para RH</h3>
+        <ul class="attendance-history">
+          {% for notif in unread_hr_notifications %}
+            <li>
+              <div>
+                <strong>{{ notif.get_event_display }}</strong><br>
+                <span class="leaves-muted">{{ notif.message }}</span>
+              </div>
+              <a class="pos-btn" href="{% url 'leaves:detail' notif.leave_request_id %}">Ver</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if own_pending_leaves %}
+        <h3 style="font-size: .95rem; margin: 1rem 0 .5rem;">Mis solicitudes en curso</h3>
+        <ul class="attendance-history">
+          {% for item in own_pending_leaves %}
+            <li>
+              <div>
+                <strong>#{{ item.pk }} · {{ item.get_kind_display }}</strong>
+                <span class="leaves-status leaves-status--{{ item.status }}">{{ item.get_status_display }}</span><br>
+                <span class="leaves-muted">{{ item.start_date|date:"d/m/Y" }} - {{ item.end_date|date:"d/m/Y" }}</span>
+              </div>
+              <a class="pos-btn" href="{% url 'leaves:detail' item.pk %}">Ver</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if not pending_manager_leaves and not pending_director_leaves and not unread_hr_notifications and not own_pending_leaves %}
+        <p class="leaves-muted">No hay solicitudes pendientes en este momento.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

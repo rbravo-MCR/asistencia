@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Autorizar empleados · {{ center.name }} | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <a href="{% url 'core:configuration' %}?section=centers">Volver a centros de trabajo</a>
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">GESTIÓN · CENTROS DE TRABAJO</span>
+      <h1>{{ center.name }}</h1>
+      <p>Coordenadas: {{ center.latitude }}, {{ center.longitude }} · Radio: {{ center.radius_m }} m · Precisión máx.: {{ center.max_accuracy_m }} m</p>
+    </div>
+  </header>
+
+  <div class="pos-card attendance-card">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+      {% endfor %}
+      <button class="pos-btn pos-btn--primary" type="submit">Guardar autorizaciones</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-button mobile-toggle" type="button" data-nav-open aria-label="Abrir menú" aria-controls="main-sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    <button class="icon-button desktop-toggle" type="button" data-nav-collapse aria-label="Contraer menú" aria-controls="main-sidebar" aria-expanded="true" title="Expandir o contraer menú"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    <div><p class="topbar-kicker">MÉXICO CAR RENTAL</p><strong class="topbar-title">{% block page_heading %}Portal de asistencia{% endblock %}</strong></div>
+  </div>
+  <div class="topbar-right"><span class="topbar-dot" aria-hidden="true"></span><span class="topbar-user">{{ request.user.email }}</span></div>
+</header>

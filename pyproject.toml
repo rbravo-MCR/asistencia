@@ -1,0 +1,50 @@
+[project]
+name = "django-app"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "django>=6.0,<7.0",
+    "django-environ>=0.14.0",
+    "django-htmx>=1.29.0",
+    "django-ninja>=1.8.0",
+    "psycopg[binary]>=3.3.9",
+    "uvicorn[standard]>=0.54.0",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.1.2",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+extend-exclude = [
+    "*/migrations/*.py",
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/models/*.py" = ["RUF012"]

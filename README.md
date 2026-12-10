@@ -1,109 +1,62 @@
-# Asistencia · MCR
+# Portal de asistencia MCR
 
-Sistema interno de gestión de personal para una empresa. Monolito modular con Fastify, Drizzle y PostgreSQL; panel React con Vite, Tailwind CSS y componentes shadcn/ui.
+## Asignación de turnos
 
-La **primera entrega funcional de Departamentos está completa**: navegación, dominio, contratos, persistencia, API y pantalla con CRUD y estados de carga, vacío, error y éxito. También están completas las etapas 8 y 9: identidad/acceso, expedientes de empleados y responsables. También están implementadas las etapas 10–12: auditoría y avisos internos persistentes, turnos/calendario y centros con validación GPS. La etapa 13 incorpora entrada/salida, historial, incidencias y motivos pendientes de revisión. Las etapas 14–15 incorporan solicitudes de vacaciones, permisos y justificaciones, con saldos y evidencias privadas. La aprobación de jefatura es definitiva para solicitudes nuevas; las anteriores conservan su flujo histórico. La etapa 17 incorpora dashboard por alcance y configuración administrativa central; la aplicación móvil (16) se pospone al final por decisión del usuario.
+En **Operación → Turnos**, abre la semana y arrastra un empleado a un turno del calendario. En móvil o con teclado también puedes seleccionar el empleado y pulsar **Asignar** en el turno. **Crear turno** permite especificar fecha, entrada y salida (requiere además el permiso `planning.add_shiftslot`). Una salida anterior a la entrada corresponde al día siguiente.
 
-## Inicio local
+Para cambiar la modalidad o marcar una guardia, pulsa el nombre asignado en el turno. La vista por empleado conserva las asignaciones diarias previas. Mientras les falte horario aparecen al principio del día bajo **Horario pendiente**. Pulsa **Elegir horario**, selecciona el turno y guarda el día. El presencial ordinario usa automáticamente 08:00 a 17:00 de lunes a viernes. El calendario muestra ese bloque cada día hábil. Home Office y guardias conservan sus horarios específicos. Al trasladarla a otro turno del mismo día se conserva su modalidad y guardia. «Sin turno» en la vista por empleado libera ese día.
 
-Requisitos: Node **26.13.1**, pnpm **12.18.0** y Docker Compose.
+En Reservas y Atención al Cliente (también registrado como «Atención a Clientes») se puede elegir Presencial o Home Office. Marcar Guardia selecciona Home Office y permite cambiar a Presencial. Los demás departamentos admiten turnos presenciales. La categoría laboral del empleado es independiente de esta regla.
 
-```bash
-nvm install
-nvm use
-npm install --global pnpm@12.18.0
-pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm db:up
-pnpm db:migrate
-pnpm admin:create
-pnpm dev
-```
+El acceso requiere el permiso Django `planning.assign_shifts`. El formulario usa el alcance de empleados existente. La selección de centro y la validación de GPS corresponden al marcaje, separado de esta asignación semanal.
 
-Si `.env` ya existe, conservarlo y revisar las variables faltantes en `.env.example`.
+Para comprobar el proyecto, ejecuta `.venv/bin/python -m pytest` con la base de pruebas PostgreSQL configurada.
 
-- Inicio y dashboard: <http://127.0.0.1:5173>
-- Configuración administrativa: <http://127.0.0.1:5173/configuracion>
-- Política de asistencia: <http://127.0.0.1:5173/configuracion/asistencia>
-- Ingreso: <http://127.0.0.1:5173/ingresar>
-- Empleados: <http://127.0.0.1:5173/empleados>
-- Responsables: <http://127.0.0.1:5173/responsables>
-- Departamentos: <http://127.0.0.1:5173/departamentos>
-- Calendario: <http://127.0.0.1:5173/calendario>
-- Turnos y festivos: <http://127.0.0.1:5173/turnos>
-- Ubicaciones: <http://127.0.0.1:5173/ubicaciones>
-- Asistencia: <http://127.0.0.1:5173/asistencia>
-- Incidencias: <http://127.0.0.1:5173/incidencias>
-- Solicitudes: <http://127.0.0.1:5173/solicitudes>
-- Aprobaciones: <http://127.0.0.1:5173/aprobaciones>
-- Vacaciones: <http://127.0.0.1:5173/vacaciones>
-- Políticas de ausencias: <http://127.0.0.1:5173/politicas-ausencias>
-- Avisos: <http://127.0.0.1:5173/avisos>
-- Auditoría (ADMIN): <http://127.0.0.1:5173/auditoria>
-- Estado del sistema: <http://127.0.0.1:5173/estado>
-- Las rutas web desconocidas muestran una página 404 con regreso al inicio.
-- API: <http://127.0.0.1:3001/api/health/live>
-- PostgreSQL disponible: <http://127.0.0.1:3001/api/health/ready>
-- OpenAPI y Swagger UI: <http://127.0.0.1:3001/docs/> (desarrollo).
+## Marcaje de asistencia
 
-## Verificación
+En **Operación → Asistencia**, inicia sesión con la cuenta del empleado, indica su PIN y registra la entrada o la salida del turno que aparece en pantalla. La hora se registra en el servidor y se muestra en la zona de Mérida. Un turno nocturno conserva la fecha de inicio aunque la salida ocurra al día siguiente. Los reenvíos no cambian la hora registrada.
 
-```bash
-pnpm check
-pnpm db:test:up
-pnpm test:integration
-pnpm exec playwright install chromium
-pnpm test:e2e
-pnpm audit --prod
-```
+El portal admite el marcaje durante la fecha asignada. En turnos nocturnos, admite la entrada hasta la hora programada de salida y permite cerrar una jornada iniciada durante el día siguiente. Tras cinco PIN incorrectos, el portal bloquea esa credencial durante 15 minutos.
 
-Consulta [Desarrollo](docs/DEVELOPMENT.md), [guía de contribución](docs/AGENTS.md), [arquitectura](docs/architecture/TECHNICAL_BASE.md) y [decisión inicial](docs/adr/ADR-001-ARCHITECTURE.md).
+Para presencial, selecciona un centro autorizado y permite la ubicación en el navegador. La geolocalización requiere HTTPS salvo en `localhost`. Home Office permite entrada y salida con PIN sin solicitar ubicación. El historial personal muestra los últimos 60 marcajes.
 
-La definición de Departamentos y sus restricciones están en [Modelo de datos](docs/architecture/DEPARTMENTS_DATA_MODEL.md); la decisión del router y el alcance están en [ADR-002](docs/adr/ADR-002-ROUTER-DEPARTMENTS.md).
+Después de aplicar `manage.py migrate`, un operador puede configurar centros con `manage.py attendance_center`. Al crear un centro, proporciona su nombre, `--latitude` y `--longitude` con las coordenadas reales. `--authorize NUMERO` y `--revoke NUMERO` agregan o retiran acceso y se pueden repetir. Para operar sobre un centro existente, basta con identificarlo por nombre. El radio y la precisión máxima vienen configurados en 10 m y pueden ajustarse con `--radius METROS` y `--max-accuracy METROS`. Usa `--status inactive` para deshabilitar un centro o `--status active` para reactivarlo.
 
-## Departamentos
+## Cambios de turno e incidencias
 
-- `GET /api/departments`: consulta el listado.
-- `POST /api/departments`: crea un departamento; devuelve 201 o 409 si el nombre ya existe.
-- `PUT /api/departments/:id`: edita el nombre y conserva el identificador.
-- `DELETE /api/departments/:id`: elimina si no tiene registros vinculados; devuelve 204 o 409.
+**Operación → Cambios de turno** muestra quién hizo cada asignación, modificación o retiro desde el calendario y desde la vista por empleado. El historial muestra el estado anterior y el nuevo, incluidos horario, modalidad y guardia. Está disponible para quienes pueden asignar turnos y se limita a los empleados de su alcance. El registro empieza con esta implementación.
 
-Consultar [contratos, ejemplos y errores HTTP](docs/api/DEPARTMENTS.md) y [evidencia de la entrega](docs/verification/2026-11-12-departments-vertical-slice.md). La aplicación requiere sesión y aplica permisos por rol y departamento.
+**Solicitudes → Justificaciones** detecta el retardo si la entrada es posterior al inicio asignado. Las faltas sin entrada y las salidas sin registro aparecen una vez que pasa la hora de salida programada, que en una jornada nocturna corresponde al día siguiente. Para un administrativo presencial con horario ordinario de 08:00, una entrada desde las 08:30 genera una falta justificable y conserva la hora de entrada.
 
-La integración actual está documentada en [ADR-003](docs/adr/ADR-003-DEPARTMENTS-API-WEB.md).
+Al enviar el motivo, el portal guarda la incidencia con el turno correspondiente. La jefatura abre **Mi equipo** y puede justificarla o rechazarla indicando el motivo del rechazo. El jefe inmediato tiene prioridad. Si el empleado no tiene jefe asignado, puede resolver el supervisor designado de su departamento que tenga el rol de Jefe de departamento. El portal conserva la decisión, el usuario que la tomó y su fecha, junto con el marcaje original.
 
-## Identidad y empleados
+## Vacaciones, permisos y aprobaciones
 
-Crear el primer administrador con `pnpm admin:create` (contraseña oculta). Luego ingresar y gestionar Usuarios, Empleados y Responsables. Para recuperación del administrador: `pnpm admin:recovery`. No hay cuentas ni contraseñas predeterminadas.
+En **Solicitudes → Vacaciones** el empleado consulta su saldo (**disponibles**, **en trámite** y **utilizados**), registra solicitudes por rango de fechas y revisa sus movimientos de saldo. El conteo de vacaciones considera días hábiles (lunes a viernes) excluyendo días festivos activos y suma cualquier fin de semana con turno asignado. En **Solicitudes → Permisos** registra permisos por tipo y rango de días calendario sin afectar el saldo de vacaciones. No se permiten traslapes entre solicitudes activas.
 
-Ver [permisos, recuperación y API](docs/api/IDENTITY_EMPLOYEES.md) y [evidencia de etapas 8–9](docs/verification/2026-11-12-identity-employees.md). `APP_ORIGIN` define el origen permitido; valor local inicial `http://127.0.0.1:5173`. En desarrollo también se admite `localhost` con el mismo protocolo y puerto; en pruebas y producción la coincidencia es exacta.
+El flujo de aprobación es lineal y auditable: **Solicitud enviada → Autorización de jefatura → Visto bueno de dirección → Aprobada con notificación automática a RH**. El jefe inmediato tiene prioridad; si no hay jefe asignado, resuelve el supervisor departamental con rol `Jefe de departamento`. El visto bueno corresponde a usuarios con rol `Director` (o permiso `leaves.director_approve_leaverequest`). Ningún usuario puede aprobar su propia solicitud y todo rechazo exige motivo.
 
-## Auditoría, horarios y ubicaciones
+Al enviar vacaciones, los días pasan de **disponibles** a **en trámite** (`RESERVE`); al aprobar dirección se descuentan a **utilizados** (`CONSUME`); al rechazar o cancelar en trámite se liberan (`RELEASE`); y al cancelar una solicitud ya aprobada se reembolsan a **disponibles** (`REFUND`) emitiendo una nueva notificación a RH. El empleado puede cancelar solicitudes pendientes en cualquier momento y aprobadas antes de su fecha de inicio; Recursos Humanos puede cancelar solicitudes aprobadas en cualquier momento y marcar notificaciones como enteradas desde **Solicitudes → Aprobaciones**.
 
-Las migraciones incorporan las cuatro plantillas iniciales y el centro confirmado, con radio **10 m** y precisión máxima inicial configurable **10 m**. No crean empleados ni cuentas de demostración. Las autorizaciones de centro se asignan explícitamente a cada empleado presencial.
+Después de ejecutar `manage.py migrate` y `manage.py seed_roles`, Recursos Humanos puede consultar y ajustar saldos en **Solicitudes → Aprobaciones → Saldos de vacaciones** o desde consola con `manage.py vacation_balance --employee NUMERO --days DIAS --actor CORREO --note "MOTIVO"`.
 
-Consultar [auditoría/avisos](docs/api/AUDIT_NOTIFICATIONS.md), [turnos/calendario](docs/api/PLANNING.md) y [ubicaciones](docs/api/LOCATIONS.md). Los avisos se entregan dentro del sistema; no hay SMTP configurado. La comprobación GPS independiente no registra entradas/salidas. El módulo de [Asistencia](docs/api/ATTENDANCE.md) registra intentos con hora del servidor y GPS presencial transaccional. Home office no solicita ni guarda comprobaciones GPS. Ver [evidencia de etapa 13](docs/verification/2026-11-13-attendance.md).
+## Dashboard, reportes y configuración
 
-## Solicitudes y vacaciones
+El **Dashboard** (`/dashboard/`) muestra un resumen adaptado al rol del usuario autenticado: asistencia del día (propia y del equipo/alcance), incidencias recientes, justificaciones pendientes, solicitudes de vacaciones/permisos por resolver según etapa (Jefatura, Dirección o avisos a RH) y saldo de vacaciones.
 
-Configurar jefatura y, para solicitudes del propio jefe, superior explícito. La aprobación de jefatura es definitiva en solicitudes nuevas; ADMIN/HR no adquieren esa autoridad por su rol. RR. HH. configura la política de vacaciones y los tipos de permiso; luego concede períodos cumplidos con motivo. No se cargan políticas internas ni saldos históricos automáticamente.
+En **Gestión → Reportes** (`/gestion/reportes/`), jefes con equipo, Dirección, Recursos Humanos y administradores consultan reportes consolidados por periodo (hasta 93 días) y departamento, con exportación a CSV. Los subtotales por departamento y el total general se calculan directamente a partir del detalle de cada empleado (turnos, entradas, salidas, jornadas completas, modalidad, guardias, retardos, faltas, salidas sin registro, justificaciones y días de vacaciones/permisos aprobados dentro del periodo).
 
-Cada solicitud nueva reserva saldo cuando corresponde y aplica efectos con la aprobación definitiva de jefatura. Las solicitudes anteriores a la migración 0010 conservan su flujo histórico de jefe/director. Rechazo/retiro liberan reserva y cancelación futura aprobada devuelve consumo con movimiento separado. Evidencias PDF/PNG/JPEG privadas, hasta tres de 1 MiB. Ver [API y reglas](docs/api/REQUESTS.md) y [verificación de etapas 14–15](docs/verification/2026-11-13-approvals-leave.md).
+Los administradores cuentan además con:
+- **Gestión → Roles y permisos** (`/gestion/roles/`): alta y edición de permisos por rol, sincronización de roles base y asignación de roles a usuarios.
+- **Gestión → Configuración** (`/gestion/configuracion/`): parámetros operativos vigentes en tiempo real (horario presencial ordinario, corte administrativo de falta, intentos y bloqueo de PIN, radio y precisión GPS por defecto), calendario de días festivos y administración de centros de trabajo (incluida la autorización de empleados presenciales).
 
-## Dashboard y configuración administrativa
+## Operación, carga con RH y despliegue a producción
 
-Al ingresar se abre el dashboard con información propia y, cuando corresponde, del equipo autorizado. Distingue marcajes aceptados, faltas evaluadas y pendientes de evaluación; muestra incidencias sin resolver, solicitudes, decisiones autorizadas, vacaciones por período y avisos sin leer.
+- Festivos oficiales de México (LFT Art. 74): `.venv/bin/python manage.py seed_mx_holidays --year 2026`.
+- Auditoría previa de datos reales con RH: `.venv/bin/python manage.py audit_hr_readiness --year 2026 --strict`.
+- Comprobaciones de producción (`check --deploy`, migraciones, estáticos): `./scripts/ops/deploy_check.sh`.
+- Respaldo, restauración y simulacro de recuperación en PostgreSQL: `./scripts/ops/backup_postgres.sh`, `./scripts/ops/restore_postgres.sh` y `./scripts/ops/verify_backup_restore.sh`.
+- Health checks: `GET /api/v1/health/live` y `GET /api/v1/health/ready` (valida conexión a PostgreSQL). Consulta el runbook completo en [docs/despliegue-produccion.md](docs/despliegue-produccion.md).
 
-`/configuracion` reúne las pantallas de ADMIN/HR y un diagnóstico con enlaces para revisar faltantes. No carga responsables, políticas ni saldos automáticamente. La política de asistencia tiene pantalla dedicada y conserva versiones/snapshots. Ver [contrato y definiciones](docs/api/DASHBOARD.md) y [evidencia de cierre](docs/verification/2026-11-17-dashboard-configuration.md).
 
-La secuencia acordada es: completar el panel web, configurar la operación real, preparar producción y finalmente implementar la app móvil. La configuración operativa y la certificación de producción son pasos separados de esta entrega.
 
-La aprobación laboral definitiva de jefatura está descrita en [API de solicitudes](docs/api/REQUESTS.md) y en la [verificación del cambio](docs/verification/2026-11-17-head-final-approval.md).
-
-SUPER_ADMIN incorpora gestión técnica global y protege sus cuentas frente a administradores inferiores. Su rol no sustituye la autoridad laboral de jefatura. Ver [identidad y empleados](docs/api/IDENTITY_EMPLOYEES.md).
-
-Preparación operativa: [producción y respaldos](docs/PRODUCTION.md). La política de vacaciones LFT está publicada en desarrollo; saldos y calendarios individuales requieren los datos reales de la empresa. `pnpm db:backup` permite crear y verificar copias locales con restauración aislada.
-
-Permisos por horas: Entrada tardía y Salida anticipada requieren 24 horas de anticipación, intervalo de ausencia y motivo, sin comprobante obligatorio. Están configurados con goce de sueldo; se puede cambiar en `/politicas-ausencias` y las solicitudes anteriores conservan sus condiciones. Ver [configuración y verificación](docs/verification/2026-11-18-hourly-permissions.md).
-
-Se entrega calendario oficial México 2026–2027 (LFT/INE); cargar después de migrar con `pnpm holidays:sync` y SUPER_ADMIN activo. Desde las 08:30 en jornada administrativa 08:00 se acepta el marcaje con falta justificable; corte configurable y controles históricos conservados. Ver [fuentes y verificación](docs/verification/2026-11-18-official-holidays-attendance.md).

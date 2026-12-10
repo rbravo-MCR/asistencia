@@ -1,0 +1,15 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}{{ department.name }} | MCR{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-departments.css' %}">{% endblock %}
+{% block content %}
+<section class="dep-page">
+ <a href="{% url 'departments:list' %}" class="dep-back">← Departamentos</a>
+ <div class="dep-heading"><div><span class="dep-eyebrow">DETALLE DEL DEPARTAMENTO</span><h1>{{ department.name }}</h1><p>{% if department.is_active is None %}Estado sin clasificar{% elif department.is_active %}Departamento activo{% else %}Departamento inactivo{% endif %}</p></div>{% if can_change %}<a href="{% url 'departments:edit' department.pk %}" class="dep-btn dep-primary">Editar departamento</a>{% endif %}</div>
+ {% for message in messages %}<div class="dep-flash" role="status">{{ message }}</div>{% endfor %}
+ <section class="dep-card"><div class="dep-section-heading"><div><h2>Supervisores</h2><p>Responsables autorizados para este departamento.</p></div>{% if can_assign %}<a href="{% url 'departments:assign_supervisor' department.pk %}" class="dep-btn dep-primary">+ Asignar supervisor</a>{% endif %}</div>
+ <div class="dep-table-scroll"><table class="dep-table"><thead><tr><th>Empleado</th><th>Asignación</th><th>Acciones</th></tr></thead><tbody>
+ {% for assignment in assignments %}<tr><td>{{ assignment.employee }}</td><td>{{ assignment.assigned_at|default:'—' }}</td><td>{% if can_remove %}<form method="post" action="{% url 'departments:remove_supervisor' department.pk assignment.pk %}" onsubmit="return confirm('¿Retirar esta asignación?')">{% csrf_token %}<button class="dep-link-danger" type="submit">Retirar</button></form>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="dep-empty">No hay supervisores asignados.</td></tr>{% endfor %}
+ </tbody></table></div></section>
+</section>
+{% endblock %}

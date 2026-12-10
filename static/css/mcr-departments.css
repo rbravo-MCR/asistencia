@@ -1,0 +1,117 @@
+/* MCR 2.0 — Departamentos */
+.dep-page{max-width:1320px;margin:0 auto;padding:36px 38px;color:#0f172a}.dep-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:12px 0 28px}.dep-heading h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;margin:5px 0}.dep-heading p,.dep-section-heading p{color:#64748b;margin:4px 0}.dep-eyebrow{font-size:11px;color:#a18300;letter-spacing:.15em;font-weight:800}.dep-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 30px rgba(15,23,42,.035);padding:24px;margin-bottom:22px}.dep-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 16px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;text-decoration:none;font-weight:700;cursor:pointer;font-size:14px}.dep-btn:hover{background:#f8fafc}.dep-primary{background:#fadb25;border-color:#fadb25;color:#111}.dep-primary:hover{background:#f1cb0a}.dep-filters{display:flex;gap:12px;margin-bottom:18px}.dep-input,.mcr-input{width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit}.dep-filters .dep-input{max-width:330px}.dep-filters select{max-width:160px!important}.dep-input:focus,.mcr-input:focus{outline:2px solid #fadb25;outline-offset:1px}.dep-table-scroll{overflow-x:auto}.dep-table{border-collapse:collapse;width:100%;text-align:left}.dep-table th{background:#f8fafc;text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:#64748b;padding:14px}.dep-table td{padding:18px 14px;border-bottom:1px solid #eef2f6}.dep-name{font-weight:750;color:#0f172a}.dep-table a:not(.dep-name){color:#8a6e00}.dep-badge{display:inline-block;border-radius:999px;font-size:12px;font-weight:750;padding:5px 10px}.dep-active{background:#dcfce7;color:#166534}.dep-inactive{background:#f1f5f9;color:#475569}.dep-empty{text-align:center;color:#64748b;padding:40px!important}.dep-back{display:inline-block;margin-bottom:12px;color:#475569;text-decoration:none}.dep-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.dep-section-heading h2{margin:0}.dep-form-page{max-width:800px}.dep-field{margin-bottom:18px}.dep-field label{display:block;font-weight:700;margin-bottom:8px}.dep-field .mcr-input{max-width:100%}.dep-field small{display:block;color:#64748b;margin-top:6px}.dep-error,.errorlist{color:#b81111}.dep-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}.dep-flash{padding:12px 16px;background:#ecfdf5;border:1px solid #86efac;border-radius:10px;margin:10px 0}.dep-pagination{display:flex;justify-content:center;gap:20px;margin-top:18px}.dep-link-danger{border:0;background:none;color:#b81111;cursor:pointer;text-decoration:underline}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){.dep-page{padding:18px 14px}.dep-heading,.dep-section-heading{align-items:flex-start;flex-direction:column}.dep-card{padding:16px}.dep-filters{flex-wrap:wrap}.dep-filters .dep-input{max-width:none}.dep-filters select{max-width:100%!important}.dep-filters .dep-btn{width:100%}}
+
+/* ==========================================
+   MCR 2.0 — ACCIONES DE DEPARTAMENTOS
+   ========================================== */
+
+.department-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+
+    background: #FFFFFF;
+    color: #64748B;
+
+    text-decoration: none;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.action-icon svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Azul — Información */
+
+.action-icon--view:hover {
+    background: #EFF6FF;
+    border-color: #2563EB;
+    color: #2563EB;
+}
+
+/* Amarillo — Editar */
+
+.action-icon--edit:hover {
+    background: #FEF9C3;
+    border-color: #FADB25;
+    color: #2B261A;
+}
+
+.action-icon:hover {
+    transform: translateY(-2px);
+}
+
+.action-icon:focus-visible {
+    outline: 3px solid #FADB25;
+    outline-offset: 3px;
+}
+
+/* Estados */
+
+.dep-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dep-status--active {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.dep-status--inactive {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+/* Paginación */
+
+.dep-page-number {
+    font-size: 13px;
+    color: #64748B;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .action-icon {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-icon {
+        transition: none;
+    }
+
+    .action-icon:hover {
+        transform: none;
+    }
+}
+
+
+

@@ -1,0 +1,11 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Asignar supervisor | MCR{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-departments.css' %}">{% endblock %}
+{% block content %}
+<section class="dep-page dep-form-page"><a class="dep-back" href="{% url 'departments:detail' department.pk %}">← {{ department.name }}</a><div class="dep-heading"><div><span class="dep-eyebrow">SUPERVISORES</span><h1>Asignar supervisor</h1><p>Departamento: {{ department.name }}</p></div></div>
+<section class="dep-card"><form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="dep-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="dep-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+<div class="dep-actions"><a href="{% url 'departments:detail' department.pk %}" class="dep-btn">Cancelar</a><button class="dep-btn dep-primary" type="submit">Asignar supervisor</button></div></form></section>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}MCR | Asistencia{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <!-- Favicons oficiales México Car Rental -->
+   <link
+    rel="icon"
+    type="image/png"
+    sizes="32x32"
+    href="{% static 'images/favicon/favicon-32x32.png' %}"
+    >
+
+   <link
+    rel="icon"
+    type="image/png"
+    sizes="16x16"
+    href="{% static 'images/favicon/favicon-16x16.png' %}"
+   >
+
+   <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="{% static 'images/favicon/apple-touch-icon.png' %}"
+    >
+   <!-- FIN DE FAVICONS -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+    <!-- HOJAS DE ESTILOS -->
+     <link
+    rel="stylesheet"
+    href="{% static 'css/tokens.css' %}"
+>
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/mcr-auth.css' %}"
+>
+
+</head>
+
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>

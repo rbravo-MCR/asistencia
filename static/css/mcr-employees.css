@@ -1,0 +1,14 @@
+.emp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin: 16px 0 0;
+}
+.emp-grid .dep-field { margin: 0; }
+.emp-grid dt, .emp-number { color: #586575; font-size: .87rem; }
+.emp-number { display: block; margin-top: 4px; }
+.emp-grid dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.emp-grid input, .emp-grid select { box-sizing: border-box; }
+@media (max-width: 700px) {
+    .emp-grid { grid-template-columns: 1fr; }
+}

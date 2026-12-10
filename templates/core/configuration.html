@@ -1,0 +1,133 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}Configuración | México Car Rental{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">
+  <link rel="stylesheet" href="{% static 'css/mcr-leaves.css' %}">
+{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <header class="pos-heading">
+    <div>
+      <span class="pos-eyebrow">GESTIÓN · CONFIGURACIÓN</span>
+      <h1>Horarios y políticas operativas</h1>
+      <p>Administra el horario presencial ordinario, corte administrativo, seguridad de PIN, festivos y centros de trabajo.</p>
+    </div>
+  </header>
+
+  <nav class="attendance-actions" aria-label="Secciones de configuración">
+    {% for key, label in sections %}
+      <a class="pos-btn{% if section == key %} pos-btn--primary{% endif %}"
+         href="?section={{ key }}"
+         {% if section == key %}aria-current="page"{% endif %}>
+        {{ label }}
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% if section == "policies" %}
+    <div class="pos-card attendance-card">
+      <h2>Parámetros operativos vigentes</h2>
+      {% if policy_record.updated_by %}
+        <p class="leaves-muted">
+          Última actualización: {{ policy_record.updated_at|date:"d/m/Y H:i" }} por {{ policy_record.updated_by.email }}
+        </p>
+      {% endif %}
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="policies">
+        {% if policy_form.non_field_errors %}<div role="alert">{{ policy_form.non_field_errors }}</div>{% endif %}
+        {% for field in policy_form %}
+          <div class="pos-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small class="leaves-muted">{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="pos-btn pos-btn--primary" type="submit">Guardar políticas</button>
+      </form>
+    </div>
+  {% elif section == "holidays" %}
+    <div class="pos-card attendance-card">
+      <h2>Agregar día festivo</h2>
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="holidays">
+        {% if holiday_form.non_field_errors %}<div role="alert">{{ holiday_form.non_field_errors }}</div>{% endif %}
+        {% for field in holiday_form %}
+          <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="pos-btn pos-btn--primary" type="submit">Registrar festivo</button>
+      </form>
+    </div>
+    <div class="pos-card attendance-card">
+      <h2>Calendario de días festivos</h2>
+      <ul class="attendance-history">
+        {% for holiday in holidays %}
+          <li>
+            <div>
+              <strong>{{ holiday.date|date:"d/m/Y" }} · {{ holiday.name }}</strong>
+              <span class="leaves-status {% if holiday.is_active %}leaves-status--APPROVED{% else %}leaves-status--CANCELLED{% endif %}">
+                {% if holiday.is_active %}Activo{% else %}Inactivo{% endif %}
+              </span>
+            </div>
+            <form method="post" action="{% url 'core:toggle_holiday' holiday.pk %}">
+              {% csrf_token %}
+              <button class="pos-btn" type="submit">
+                {% if holiday.is_active %}Desactivar{% else %}Activar{% endif %}
+              </button>
+            </form>
+          </li>
+        {% empty %}
+          <li>No hay días festivos registrados todavía.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="pos-card attendance-card">
+      <h2>Registrar centro de trabajo</h2>
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        <input type="hidden" name="section" value="centers">
+        {% if center_form.non_field_errors %}<div role="alert">{{ center_form.non_field_errors }}</div>{% endif %}
+        {% for field in center_form %}
+          <div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        <button class="pos-btn pos-btn--primary" type="submit">Guardar centro</button>
+      </form>
+    </div>
+    <div class="pos-card attendance-card">
+      <h2>Centros de trabajo registrados</h2>
+      <ul class="attendance-history">
+        {% for center in centers %}
+          <li>
+            <div>
+              <strong>{{ center.name }}</strong>
+              <span class="leaves-status {% if center.is_active %}leaves-status--APPROVED{% else %}leaves-status--CANCELLED{% endif %}">
+                {% if center.is_active %}Activo{% else %}Inactivo{% endif %}
+              </span>
+              <br>
+              <span class="leaves-muted">
+                Coordenadas: {{ center.latitude }}, {{ center.longitude }} · Radio: {{ center.radius_m }} m · Precisión máx.: {{ center.max_accuracy_m }} m · Empleados autorizados: {{ center.employee_count }}
+              </span>
+            </div>
+            <div class="attendance-actions">
+              <a class="pos-btn" href="{% url 'core:center_employees' center.pk %}">Autorizar empleados</a>
+              <form method="post" action="{% url 'core:toggle_center' center.pk %}">
+                {% csrf_token %}
+                <button class="pos-btn" type="submit">
+                  {% if center.is_active %}Desactivar{% else %}Activar{% endif %}
+                </button>
+              </form>
+            </div>
+          </li>
+        {% empty %}
+          <li>No hay centros de trabajo registrados.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

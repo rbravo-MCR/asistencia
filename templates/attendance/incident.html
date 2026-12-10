@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% block title %}{{ incident.get_kind_display }} | México Car Rental{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/mcr-positions.css' %}"><link rel="stylesheet" href="{% static 'css/mcr-attendance.css' %}">{% endblock %}
+{% block content %}
+<section class="pos-page attendance">
+  <a href="{% url 'attendance:incidents' %}?{% if not mine %}scope=team&amp;{% endif %}start={{ incident.date|date:'Y-m-d' }}&amp;end={{ incident.date|date:'Y-m-d' }}">Volver a justificaciones</a>
+  <header class="pos-heading"><div><h1>{{ incident.get_kind_display }}</h1></div></header>
+  <div class="pos-card attendance-card">
+    <h2>{{ incident.employee.full_name }} · {{ incident.date|date:"d/m/Y" }}</h2>
+    <p>{{ incident.slot }} · {{ incident.get_modality_display }}{% if incident.on_call %} · Guardia{% endif %}</p>
+    <ul class="attendance-history" aria-label="Marcajes de la jornada">
+      {% for punch in punches %}
+        <li><strong>{{ punch.get_kind_display }}</strong><time datetime="{{ punch.occurred_at|date:'c' }}">{{ punch.occurred_at|date:"d/m/Y H:i" }}</time></li>
+      {% empty %}<li>No hay marcajes para esta jornada.</li>{% endfor %}
+    </ul>
+    {% if incident.decision %}
+      <p><strong>{{ incident.get_decision_display }}</strong></p>
+      <dl class="attendance-comparison">
+        <div><dt>Motivo enviado el {{ incident.submitted_at|date:"d/m/Y H:i" }}</dt><dd>{{ incident.reason|linebreaksbr }}</dd>
+          {% if incident.kind == 'ABSENCE' and not incident.entry and punches %}<dd>Al enviar el motivo aún no había entrada registrada.</dd>{% endif %}
+          {% if incident.kind == 'MISSING_EXIT' %}<dd>Al enviar el motivo aún no había salida registrada.</dd>{% endif %}
+        </div>
+        {% if incident.reviewed_at %}
+          <div><dt>Resolución del {{ incident.reviewed_at|date:"d/m/Y H:i" }}</dt><dd>{{ incident.reviewed_by.email }}{% if incident.note %}<br>{{ incident.note|linebreaksbr }}{% endif %}</dd></div>
+        {% endif %}
+      </dl>
+    {% elif not mine %}
+      <p>El empleado aún no ha enviado una justificación.</p>
+    {% endif %}
+    {% if form %}
+      <form method="post" class="attendance-form">
+        {% csrf_token %}
+        {% for field in form %}<div class="pos-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        {{ form.non_field_errors }}
+        <button class="pos-btn pos-btn--primary" type="submit">{% if mine %}Enviar justificación{% else %}Guardar decisión{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
